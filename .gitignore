@@ -1,0 +1,60 @@
+# ---- Secrets (the OpenAI key must only come from OPENAI_API_KEY) ----
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- Node (if a chat UI is added) ----
+node_modules/
+dist/
+.next/
+
+# ---- Generated outputs ----
+plan.json
+report.json
+*.original.sqlite
+
+# ---- SQLite side files (the service writes into DB_PATH) ----
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.bak.sqlite
+
+# ---- Reference material (brief and kickoff slides) ----
+/challenge/challenge.pdf
+/challenge/CSEE x Spherecast Challenge Kickoff.pdf
+
+# ---- Logs and scratch ----
+*.log
+tmp/
+scratch/
+
+# ---- Android Studio / JetBrains ----
+.idea/
+*.iml
+.gradle/
+build/
+local.properties
+captures/
+
+# ---- VS Code ----
+.vscode/
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+*.swp
