@@ -16,8 +16,9 @@ function DraftActions({ subject, body }: { subject: string; body: string }) {
       {copied === "yes" && <span className="muted" role="status">Copied</span>}
       {copied === "no" && <span className="muted" role="status">Could not copy. Select the text and copy it.</span>}
       <md-outlined-button onClick={copy}>
-        <svg slot="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" />
+        {/* Material Symbols "content_copy" (filled, 24 px grid) */}
+        <svg slot="icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" />
         </svg>
         Copy
       </md-outlined-button>
