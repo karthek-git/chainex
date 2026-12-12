@@ -12,7 +12,7 @@ PYTHONPATH=src python -m chainex.server   # http://localhost:8000 (interface of 
 python challenge/tests/run_tests.py --url http://localhost:8000
 ```
 
-Docker, as in the final test (from the repository root): `docker build -t team . && docker run -p 8000:8000 --cpus=4 --memory=6g -e OPENAI_API_KEY=... team`.
+Docker, as in the final test (from the repository root): `docker build -t team . && docker run -p 8000:8000 --cpus=4 --memory=6g -e OPENAI_API_KEY=... team`. Podman builds the same `Dockerfile`. Open `http://127.0.0.1:8000/` for the planner's app: plan and chat side by side, the active rules, the history, the data issues, and the two bonus tracks.
 
 **Where things are**
 
@@ -21,6 +21,9 @@ Docker, as in the final test (from the repository root): `docker build -t team .
 | How it works: rule format, solver adapter, validator, session, HTTP | `src/chainex/` (`schema.py`, `engine.py`, `validator.py`, `session.py`, `server.py`) |
 | Decision log (one page) | `docs/DECISIONS.md` |
 | Our own evaluation: results per level, cost, time, known failures | `docs/EVALUATION.md` |
+| The rule format with examples, and its JSON schema | `docs/schema.md`, `docs/schema.json` |
+| **Bonus track A**: rules found in the planners' log | `src/chainex/bonus/patterns.py`; the page "Insights" |
+| **Bonus track B**: from news to supplier replies to rules | `src/chainex/bonus/signals.py`, `service.py`; the page "Signals"; evaluation `python -m chainex.tests.bonus_eval` |
 | Tests that need no API key | `python -m pytest`; the stand-in AI step for the kit's test script is `src/chainex/tests/oracle.py` |
 | The example rules written in our rule format | `src/chainex/reference_rules.py`, run with `PYTHONPATH=src python -m chainex.reference_eval` |
 

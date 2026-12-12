@@ -13,7 +13,7 @@ from dataclasses import replace
 
 from .catalog import Catalog, Issue
 from .resolve import Selection, resolve
-from .schema import CapacityChange, DemandChange, LeadTimeChange, MinOrderQuantityChange, PriceChange, Rule, SupplierCountryChange, Where
+from .schema import CapacityChange, DemandChange, LaneChange, LeadTimeChange, MinOrderQuantityChange, PriceChange, Rule, SupplierCountryChange, Where
 
 
 class RuleError(Exception):
@@ -31,14 +31,19 @@ def selection_or_raise(where: Where, catalog: Catalog) -> Selection:
     return selection
 
 
-def catalog_with_country_changes(catalog: Catalog, rules: list[Rule]) -> Catalog:
-    """The catalog with the supplier countries that active rules state."""
+def catalog_with_rule_data(catalog: Catalog, rules: list[Rule]) -> Catalog:
+    """The catalog with the master data that active rules state: supplier countries and new supplier-product lanes."""
     overrides = dict(catalog.country_overrides)
+    all_lanes = dict(catalog.all_lanes)
     for rule in rules:
         for change in rule.data_changes:
             if isinstance(change, SupplierCountryChange):
                 overrides[change.supplier_id] = change.country
-    return replace(catalog, country_overrides=overrides)
+            elif isinstance(change, LaneChange):
+                all_lanes[change.supplier_id, change.product_id] = {
+                    "price": change.price, "lead_time_weeks": change.lead_time_weeks, "min_order_quantity": change.min_order_quantity,
+                }
+    return replace(catalog, country_overrides=overrides, all_lanes=all_lanes)
 
 
 def _lane_selection(change, catalog: Catalog) -> list[tuple[int, int]]:
@@ -56,14 +61,27 @@ def _apply_value(old: float, mode: str, value: float) -> float:
 
 def apply_data_changes(catalog: Catalog, rules: list[Rule]):
     """Return (data, list of checker-format changes). The catalog's own data is not modified."""
-    catalog = catalog_with_country_changes(catalog, rules)
+    catalog = catalog_with_rule_data(catalog, rules)
     data = copy.deepcopy(catalog.data)
     changes: dict[str, list[dict]] = {}
     last_week = data.weeks[-1]
+    # New lanes come first, like in the checker, so that price and other changes can refer to them in any order.
     for rule in rules:
         for change in rule.data_changes:
-            if isinstance(change, SupplierCountryChange):
-                continue  # master data for the selectors; neither the solver nor the checker uses the country
+            if isinstance(change, LaneChange):
+                data.lanes[change.supplier_id, change.product_id] = {
+                    "price": change.price, "price_by_week": {}, "lead_time_weeks": change.lead_time_weeks,
+                    "min_order_quantity": change.min_order_quantity,
+                }
+                data.skipped_lanes = [s for s in data.skipped_lanes if (s["SupplierId"], s["ProductId"]) != (change.supplier_id, change.product_id)]
+                changes.setdefault("lane", []).append({
+                    "supplier": change.supplier_id, "product": change.product_id, "price": change.price,
+                    "lead_time_weeks": change.lead_time_weeks, "min_order_quantity": change.min_order_quantity,
+                })
+    for rule in rules:
+        for change in rule.data_changes:
+            if isinstance(change, (SupplierCountryChange, LaneChange)):
+                continue  # country: master data for the selectors only; lane: applied above
             if isinstance(change, CapacityChange):
                 selection = selection_or_raise(change.where, catalog)
                 for warehouse_id in selection.warehouses:

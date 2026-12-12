@@ -7,6 +7,8 @@ import { WorkspacePage } from "./features/workspace/WorkspacePage";
 import { RulesPage } from "./features/rules/RulesPage";
 import { HistoryPage } from "./features/history/HistoryPage";
 import { DataPage } from "./features/data/DataPage";
+import { SignalsPage } from "./features/bonus/SignalsPage";
+import { InsightsPage } from "./features/bonus/InsightsPage";
 
 const fromHash = (): PageId => {
   const id = location.hash.slice(1);
@@ -33,6 +35,8 @@ function Shell() {
         {page === "rules" && <RulesPage />}
         {page === "history" && <HistoryPage />}
         {page === "data" && <DataPage />}
+        {page === "signals" && <SignalsPage />}
+        {page === "insights" && <InsightsPage />}
       </main>
       {confirming && (
         <div role="dialog" aria-modal="true" aria-label="Reset everything" className="snackbar" style={{ bottom: "auto", top: 80 }}>

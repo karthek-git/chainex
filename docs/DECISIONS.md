@@ -4,7 +4,7 @@ One page: the main decisions, the alternatives we rejected, and why.
 
 ## 1. Rules are typed data, written by the AI and applied by code that exists before the test
 
-**Decision.** The AI step turns a message into a `Rule` (`src/chainex/schema.py`): a list of *constraints* and *data changes*. Each has a `Where` selector (products, suppliers, warehouses, weeks) and one of seven constraint rule types. A deterministic engine (`src/chainex/engine.py`) turns each kind into CP-SAT constraints on the kit's planner model.
+**Decision.** The AI step turns a message into a `Rule` (`src/chainex/schema.py`): a list of *constraints* and *data changes*. Each has a `Where` selector (products, suppliers, warehouses, weeks) and one of nine constraint rule types (stock minimum and maximum, order line limit, totals per period, multiples, minimum order, lost sales, stock value, cost). A deterministic engine (`src/chainex/engine.py`) turns each kind into CP-SAT constraints on the kit's planner model.
 
 **Why.** The brief rewards "general parts that combine in new ways" and forbids code per rule. A new rule that fits the parts needs no new code; a rule that does not fit is declined honestly, not approximated.
 
@@ -46,3 +46,19 @@ One page: the main decisions, the alternatives we rejected, and why.
 **Decision.** `src/chainex/explain.py` compares the old and new plan and states the cost change by part, the order lines added, removed or changed, the units per supplier, and which rule was added, replaced or removed.
 
 **Why.** An explanation that is generated from the data cannot describe a change that did not happen.
+
+## 7. The rule format is wide enough for what suppliers actually write
+
+**Decision.** Two things were added after reading the supplier replies of the bonus track: a limit can apply *per week* or *per month* (`aggregate.per`), and a supplier can *offer a product it did not offer before* (a `lane` data change: price, lead time, minimum order). Also added: `stock_value_max` and `cost_max`, which the kit's checker supports. Every new part is compiled twice, once for the solver and once in the checker's format, and every plan is verified by the checker before it is proposed.
+
+**Why.** Replies like "at most 1,500 units per week" or "we can offer it for 1.58 euros" are the normal way a supplier states a constraint. Without these parts the system would decline them. A month is the calendar month of the Monday of the week, stated as an assumption on the rule.
+
+## 8. Bonus tracks: the system proposes, the planner decides
+
+**Track A (rules nobody wrote down).** `src/chainex/bonus/patterns.py` is plain statistics, no AI: the same log always gives the same findings, and every number can be checked by hand. It looks for two patterns (every order to a supplier is a multiple of N; a supplier is rejected in the same weeks every year) and reports how many rows support and how many speak against, with example rows. It also reports what it looked at and *rejected*: a cap on order size that is not in the data, and one-time decisions with the reason. *Rejected:* asking a model to find patterns; it would make confident, unrepeatable claims.
+
+**Track B (news to supplier replies to rules).** The language model reads the news, drafts inquiries and reads the prepared replies (`src/chainex/bonus/signals.py`). Each step is shown to the planner; nothing is sent. Every constraint in a reply becomes one rule candidate, with the quote it comes from, and a vague reply ("the first half of February") is marked as an assumption. A reply with nothing useful says so.
+
+**The gate for both.** A candidate is not special: *Review* hands it to the same validation, planning and checker as a rule that the planner typed, and it waits for approval (`Session.review_rule`). Nothing found by the system is ever active without that approval.
+
+**Why this split.** Statistics where the answer is a count (A), language where the input is language (B), and the same deterministic checks in front of both.

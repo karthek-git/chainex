@@ -12,6 +12,9 @@ export interface Store {
   approve: () => Promise<void>;
   reject: () => Promise<void>;
   reset: () => Promise<void>;
+  /** Review a rule that the system found (bonus tracks): it becomes the pending proposal in the workspace. */
+  review: (id: string) => Promise<void>;
+  notify: (message: string) => void;
   refresh: () => Promise<void>;
   dismissNotice: () => void;
 }
@@ -72,6 +75,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     approve: async () => { await run(() => api.approve()); setNotice("Rule approved and active."); },
     reject: async () => { await run(() => api.reject()); },
     reset: async () => { await run(() => api.reset()); setNotice("Everything was reset."); },
+    review: async (id) => {
+      setSending(`Review the rule ${id}`);
+      const reply = await run(() => api.bonusReview(id));
+      setSending(null);
+      if (reply) {
+        setNotice(reply.type === "proposal" ? "Proposal ready: check the plan and approve it." : "No proposal was possible. The chat tells you why.");
+        location.hash = "workspace";
+      }
+    },
+    notify: setNotice,
     refresh,
     dismissNotice: () => setNotice(null),
   }), [state, error, working, notice, sending, run, refresh]);

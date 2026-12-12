@@ -15,7 +15,9 @@ from .resolve import resolve
 from .schema import (
     Aggregate,
     CapacityChange,
+    CostMax,
     DemandChange,
+    LaneChange,
     LeadTimeChange,
     LostSalesMax,
     MinOrderQuantityChange,
@@ -26,6 +28,7 @@ from .schema import (
     Rule,
     StockMaxOnArrival,
     StockMin,
+    StockValueMax,
     SupplierCountryChange,
     Threshold,
     Where,
@@ -129,7 +132,16 @@ def describe_constraint(constraint, catalog: Catalog) -> str:
         value = euros(constraint.value) if constraint.measure == "spend" else f"{constraint.value:,.0f}"
         direction = "at most" if constraint.op == "<=" else "at least"
         soft = f" (soft limit: each unit over costs {constraint.penalty_per_unit} euros)" if constraint.penalty_per_unit is not None else ""
-        return f"the {measure} for {products} from {suppliers} {weeks} is {direction} {value}{soft}"
+        each = {"total": "", "week": " in each week", "month": " in each calendar month"}[constraint.per]
+        if constraint.per == "total" and set(selection.weeks) == set(catalog.weeks):
+            weeks = "over all weeks together"  # "in every week" would read like a limit per week
+        elif constraint.per != "total":
+            weeks = weeks if set(selection.weeks) != set(catalog.weeks) else "in the plan"
+        return f"the {measure} for {products} from {suppliers} {weeks} is {direction} {value}{each}{soft}"
+    if isinstance(constraint, StockValueMax):
+        return f"the value of the stock in {warehouses} is at most {euros(constraint.max_euros)} at the end of each week, {weeks} (each unit counts at the lowest price of its product)"
+    if isinstance(constraint, CostMax):
+        return f"the total cost of the plan is at most {euros(constraint.max_euros)}"
     if isinstance(constraint, OrderMultiple):
         return f"each order line for {products} to {suppliers} is a multiple of {constraint.multiple} units"
     if isinstance(constraint, OrderTotalMin):
@@ -142,6 +154,11 @@ def describe_constraint(constraint, catalog: Catalog) -> str:
 def describe_change(change, catalog: Catalog) -> str:
     if isinstance(change, SupplierCountryChange):
         return f"the country of {catalog.supplier_name(change.supplier_id)} is {change.country}"
+    if isinstance(change, LaneChange):
+        return (
+            f"{catalog.supplier_name(change.supplier_id)} offers {catalog.product_name(change.product_id)} at {change.price:g} euros, "
+            f"with a lead time of {change.lead_time_weeks} weeks and a minimum order of {change.min_order_quantity:,} units"
+        )
     selection = resolve(change.where, catalog)
     weeks = weeks_text(selection.weeks, catalog.weeks)
     if isinstance(change, CapacityChange):

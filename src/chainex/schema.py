@@ -125,6 +125,9 @@ class Aggregate(_Constraint):
     value: float
     # If set, the limit is soft: each unit over it costs this many euros.
     penalty_per_unit: float | None = None
+    # "total": one limit for all matching weeks together. "week" or "month": the same limit applies to each week or
+    # each calendar month on its own (a week belongs to the month of its Monday), for example "at most 1,500 units a week".
+    per: Literal["total", "week", "month"] = "total"
 
 
 class OrderMultiple(_Constraint):
@@ -148,8 +151,29 @@ class LostSalesMax(_Constraint):
     max_units: int
 
 
+class StockValueMax(_Constraint):
+    """The value of the stock at the end of each matching week, per matching warehouse, is at most ``max_euros``.
+
+    The value of a unit is the lowest purchase price of its product over all its suppliers (the same price that the
+    README uses for the remaining stock, but at 100%).
+    """
+
+    rule_type: Literal["stock_value_max"] = "stock_value_max"
+    max_euros: float
+
+
+class CostMax(_Constraint):
+    """The total cost of the plan (the README's total cost, with the penalties of soft limits) is at most ``max_euros``.
+
+    ``where`` is ignored: the limit is about the whole plan.
+    """
+
+    rule_type: Literal["cost_max"] = "cost_max"
+    max_euros: float
+
+
 Constraint = Annotated[
-    StockMin | StockMaxOnArrival | OrderLineMax | Aggregate | OrderMultiple | OrderTotalMin | LostSalesMax,
+    StockMin | StockMaxOnArrival | OrderLineMax | Aggregate | OrderMultiple | OrderTotalMin | LostSalesMax | StockValueMax | CostMax,
     Field(discriminator="rule_type"),
 ]
 
@@ -205,8 +229,23 @@ class SupplierCountryChange(_Change):
     country: str
 
 
+class LaneChange(_Change):
+    """A supplier that offers a product from now on (a new supplier and product pair), or new terms for an existing pair.
+
+    Use it with all three values. For a later start ("first order in week 3") add an ``order_line_max`` with
+    ``max_units`` 0 for the earlier weeks.
+    """
+
+    rule_type: Literal["lane"] = "lane"
+    supplier_id: int
+    product_id: int
+    price: float
+    lead_time_weeks: int
+    min_order_quantity: int
+
+
 DataChange = Annotated[
-    CapacityChange | PriceChange | LeadTimeChange | MinOrderQuantityChange | DemandChange | SupplierCountryChange,
+    CapacityChange | PriceChange | LeadTimeChange | MinOrderQuantityChange | DemandChange | SupplierCountryChange | LaneChange,
     Field(discriminator="rule_type"),
 ]
 

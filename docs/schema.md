@@ -55,10 +55,12 @@ Every constraint has a `rule_type` (which kind it is), a `where` and an optional
 | `stock_min` | `level`, `when` (`end` or `start`) | Stock stays at or above a level. `end` is the stock at the end of each week (safety stock); `start` is the stock at the start of the week, after deliveries |
 | `stock_max_on_arrival` | `level` | In a week in which a new order arrives, the start stock (after deliveries) stays at or below the level |
 | `order_line_max` | `max_units`, `unless_start_stock_below` | Each order line has at most `max_units`. `0` forbids ordering. The optional exception lifts the limit for a product in a week in which its start stock is below the threshold |
-| `aggregate` | `measure` (`quantity`, `spend`, `orders`), `op` (`<=`, `>=`), `value`, `penalty_per_unit` | A limit on a total over all matching lines: units, euros or number of orders. With `penalty_per_unit` the limit is soft: each unit over it costs that many euros |
+| `aggregate` | `measure` (`quantity`, `spend`, `orders`), `op` (`<=`, `>=`), `value`, `penalty_per_unit`, `per` (`total`, `week`, `month`) | A limit on a total over all matching lines: units, euros or number of orders. With `penalty_per_unit` the limit is soft: each unit over it costs that many euros. With `per` `week` or `month` the same limit applies to each week or calendar month on its own ("at most 1,500 units per week"); a week belongs to the month of its Monday, so weeks 1-4 are January, 5-8 February, 9-13 March |
 | `order_multiple` | `multiple` | Each matching order line is a multiple of this many units |
 | `order_total_min` | `min_units` | Each order (all matching lines of one supplier, warehouse and week) has at least this many units |
 | `lost_sales_max` | `max_units` | The matching products, warehouses and weeks lose at most this many units of sales together |
+| `stock_value_max` | `max_euros` | The value of the stock at the end of each matching week, per matching warehouse, is at most `max_euros`. A unit counts at the lowest purchase price of its product |
+| `cost_max` | `max_euros` | The total cost of the plan (the README's total cost, with the penalties of soft limits) is at most `max_euros`. `where` is ignored |
 
 A **level** (`Threshold`) is a `value` with a `unit` of `units` or `days`.
 
@@ -80,6 +82,7 @@ A data change alters an input value on a copy of the data before planning. All u
 | `lead_time` | `weeks_value` | Lead time in weeks. It can also give a lane that had no lead time one |
 | `min_order_quantity` | `units` | Minimum order quantity |
 | `demand` | `mode` (default `multiply`), `value` | The forecast of the matching products, warehouses and weeks |
+| `lane` | `supplier_id`, `product_id`, `price`, `lead_time_weeks`, `min_order_quantity` | A supplier offers a product that it did not offer before (or on new terms). A later first order week is an `order_line_max` with `max_units` 0 for the earlier weeks |
 | `supplier_country` | `supplier_id`, `country` | Fills or corrects a value the planner states, such as a missing country: "Mekoralis Trading is in Vietnam" |
 
 ## 5. The rule and the AI's answer
@@ -152,6 +155,29 @@ The AI lists the **forbidden** weeks; "every second week starting in week 1" mea
   "data_changes": [ { "rule_type": "supplier_country", "supplier_id": 3, "country": "Vietnam" } ] }
 ```
 
+**"Castorella can reserve at most 1,500 units of Coconut Water per week."** (from a supplier reply, bonus track B)
+
+```json
+{ "rule_type": "aggregate",
+  "where": { "supplier_ids": [6], "product_ids": [7] },
+  "measure": "quantity", "op": "<=", "value": 1500, "per": "week" }
+```
+
+`per: "week"` applies the limit to every week on its own. With `"month"` it applies to each calendar month ("2,500 units per month"), and without it the limit covers all matching weeks together.
+
+**"Wiszelka can offer Coconut Milk at 1.49 euros, minimum 2,000 units, lead time 4 weeks, first order in week 3."** (a supplier reply)
+
+```json
+{ "data_changes": [
+    { "rule_type": "lane", "supplier_id": 5, "product_id": 14,
+      "price": 1.49, "lead_time_weeks": 4, "min_order_quantity": 2000 } ],
+  "constraints": [
+    { "rule_type": "order_line_max",
+      "where": { "supplier_ids": [5], "product_ids": [14], "to_week": 2 }, "max_units": 0 } ] }
+```
+
+The new lane exists for the solver and for the checker from the start; the constraint keeps the first order out of weeks 1 and 2.
+
 ## 7. What happens to a rule after the AI fills it in
 
 1. **Operation check:** replace and remove need known target rules, otherwise the system asks.
@@ -165,9 +191,6 @@ The AI lists the **forbidden** weeks; "every second week starting in week 1" mea
 
 ## 8. What the vocabulary cannot say yet
 
-- A cap on the total value of stock
-- A cap on total cost
-- A new supplier lane (a supplier–product pair that does not exist in the data)
 - Soft preferences ("prefer supplier X") other than the soft limit in `aggregate`
 
 For these the AI answers with a question or a decline. Adding one means a new class in `schema.py`, its encoding in `engine.py` (`add_constraints`), its description in `explain.py`, and its check in `compile_checks`.

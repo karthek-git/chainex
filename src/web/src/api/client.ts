@@ -1,4 +1,4 @@
-import type { AppState, Attachment, HistoryEntry, CostStep, PlanSummary, Reply } from "./types";
+import type { AppState, Attachment, BonusState, HistoryEntry, CostStep, PlanSummary, Reply } from "./types";
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
@@ -23,6 +23,11 @@ export const api = {
   approve: () => call<unknown>("POST", "/approve", {}),
   reject: () => call<{ status: string }>("POST", "/api/reject", {}),
   reset: () => call<{ status: string }>("POST", "/reset", {}),
+  bonusState: () => call<BonusState>("GET", "/api/bonus/state"),
+  bonusNews: () => call<unknown>("POST", "/api/bonus/news", {}),
+  bonusInquiries: (supplierIds: number[] = []) => call<unknown>("POST", "/api/bonus/inquiries", { supplier_ids: supplierIds }),
+  bonusReplies: () => call<unknown>("POST", "/api/bonus/replies", {}),
+  bonusReview: (id: string) => call<Reply>("POST", "/api/bonus/review", { id }),
 };
 
 export function readFile(file: File): Promise<Attachment> {

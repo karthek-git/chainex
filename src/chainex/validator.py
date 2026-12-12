@@ -20,12 +20,14 @@ import checker
 
 from . import explain, semantics
 from .catalog import Catalog, Issue
-from .changes import RuleError, apply_data_changes, catalog_with_country_changes
+from .changes import RuleError, apply_data_changes, catalog_with_rule_data
 from .engine import PlanResult, solve_rules
 from .resolve import resolve
 from .schema import (
     Aggregate,
+    CostMax,
     Interpretation,
+    LaneChange,
     LostSalesMax,
     OrderLineMax,
     OrderMultiple,
@@ -33,6 +35,7 @@ from .schema import (
     Rule,
     StockMaxOnArrival,
     StockMin,
+    StockValueMax,
 )
 
 DEFAULT_SOLVE_TIME = float(os.environ.get("CHAINEX_SOLVE_TIME", "30"))
@@ -107,6 +110,16 @@ def value_issues(rule: Rule) -> list[Issue]:
             issues.append(Issue("invalid", "A negative unit limit is not possible.", []))
         if isinstance(c, Aggregate) and c.value < 0:
             issues.append(Issue("invalid", f"A limit of {c.value:g} is not possible.", [f"{c.value:g}"]))
+        if isinstance(c, (StockValueMax, CostMax)) and c.max_euros < 0:
+            issues.append(Issue("invalid", f"A limit of {c.max_euros:g} euros is not possible.", [f"{c.max_euros:g}"]))
+    for change in rule.data_changes:
+        if isinstance(change, LaneChange):
+            if change.price <= 0:
+                issues.append(Issue("invalid", f"A price of {change.price:g} euros is not possible.", [f"{change.price:g}"]))
+            if change.lead_time_weeks < 0:
+                issues.append(Issue("invalid", f"A lead time of {change.lead_time_weeks} weeks is not possible.", [str(change.lead_time_weeks)]))
+            if change.min_order_quantity < 1:
+                issues.append(Issue("invalid", f"A minimum order quantity of {change.min_order_quantity} units is not possible.", [str(change.min_order_quantity)]))
     return issues
 
 
@@ -125,6 +138,12 @@ def issues_outcome(issues: list[Issue]) -> Outcome:
 
 def selector_issues(rule: Rule, catalog: Catalog) -> list[Issue]:
     issues = []
+    for change in rule.data_changes:
+        if isinstance(change, LaneChange):
+            if change.supplier_id not in catalog.data.suppliers:
+                issues.append(Issue("invalid", f"There is no supplier with the id {change.supplier_id}.", [str(change.supplier_id)]))
+            if change.product_id not in catalog.data.products:
+                issues.append(Issue("invalid", f"There is no product with the id {change.product_id}.", [str(change.product_id)]))
     for c in rule.constraints:
         selection = resolve(c.where, catalog)
         issues += selection.issues
@@ -285,7 +304,7 @@ def evaluate(
     if outcome is not None:
         return outcome
 
-    catalog = catalog_with_country_changes(catalog, candidate)
+    catalog = catalog_with_rule_data(catalog, candidate)
     if new_rule is not None:
         issues = value_issues(new_rule) + selector_issues(new_rule, catalog)
         if issues:

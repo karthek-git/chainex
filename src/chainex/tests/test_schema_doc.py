@@ -18,5 +18,6 @@ def test_the_published_json_schema_matches_the_code():
 def test_every_rule_type_in_the_code_is_in_the_published_schema():
     text = DOC.read_text()
     for name in ("stock_min", "stock_max_on_arrival", "order_line_max", "aggregate", "order_multiple", "order_total_min",
-                 "lost_sales_max", "capacity", "price", "lead_time", "min_order_quantity", "demand", "supplier_country"):
+                 "lost_sales_max", "stock_value_max", "cost_max", "capacity", "price", "lead_time", "min_order_quantity", "demand",
+                 "supplier_country", "lane"):
         assert f'"{name}"' in text

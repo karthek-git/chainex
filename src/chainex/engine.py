@@ -19,9 +19,10 @@ from . import planner
 
 from . import semantics
 from .catalog import Catalog, Issue
-from .changes import RuleError, apply_data_changes, catalog_with_country_changes, selection_or_raise
+from .changes import RuleError, apply_data_changes, catalog_with_rule_data, selection_or_raise
 from .schema import (
     Aggregate,
+    CostMax,
     LostSalesMax,
     OrderLineMax,
     OrderMultiple,
@@ -29,6 +30,7 @@ from .schema import (
     Rule,
     StockMaxOnArrival,
     StockMin,
+    StockValueMax,
     Where,
 )
 
@@ -161,6 +163,14 @@ def _aggregate(model, data, catalog, constraint: Aggregate, cache: dict) -> None
         if constraint.op == ">=" and constraint.value > 0 and constraint.penalty_per_unit is None:
             raise RuleError([Issue("invalid", "No order can match this rule, so the minimum cannot be reached.", [])])
         return
+    # "per week" and "per month": the same limit applies to each group of weeks on its own.
+    for weeks in semantics.period_groups(data, selection.weeks, constraint.per):
+        members = [key for key in lines if key[3] in weeks]
+        if members:
+            _aggregate_lines(model, data, constraint, members, cache)
+
+
+def _aggregate_lines(model, data, constraint: Aggregate, lines: list[tuple], cache: dict) -> None:
     if constraint.measure == "quantity":
         total, scale = sum(model.quantity[key] for key in lines), 1
         limit = constraint.value
@@ -210,12 +220,43 @@ def _lost_sales_max(model, data, catalog, constraint: LostSalesMax) -> None:
     model.cp_model.add(sum(model.lost_sales[key] for key in keys) <= constraint.max_units)
 
 
+def stock_unit_values(data: planner.Data, products: list[int]) -> dict[int, float]:
+    """The value of one unit of stock for a stock value limit: the lowest purchase price of the product."""
+    return {product_id: data.lowest_price[product_id] for product_id in products}
+
+
+def _stock_value_max(model, data, catalog, constraint: StockValueMax) -> None:
+    selection = selection_or_raise(constraint.where, catalog)
+    _need(selection.products, "products")
+    _need(selection.warehouses, "warehouses")
+    _need(selection.weeks, "weeks")
+    values = stock_unit_values(data, selection.products)
+    limit = math.floor(constraint.max_euros * SPEND_SCALE + 1e-6)
+    for warehouse_id in selection.warehouses:
+        for week in selection.weeks:
+            # The value of a unit is rounded up, so that the limit holds for the exact values as well.
+            model.cp_model.add(
+                sum(math.ceil(round(values[p] * SPEND_SCALE * 1e6) / 1e6) * model.end_stock[p, warehouse_id, week] for p in selection.products)
+                <= limit
+            )
+
+
+def _cost_max(model, constraint: CostMax) -> None:
+    """The total cost: all cost terms added so far, which are the README's costs and the penalties of soft limits."""
+    model.cp_model.add(sum(model.cost_terms) <= math.floor(constraint.max_euros * planner.MONEY_SCALE + 1e-6))
+
+
 def add_constraints(model: planner.Model, data: planner.Data, catalog: Catalog, rules: list[Rule]) -> None:
     """Add every constraint of every active rule to the model."""
     cache: dict = {}
+    cost_limits = []
     for rule in rules:
         for constraint in rule.constraints:
-            if isinstance(constraint, StockMin):
+            if isinstance(constraint, CostMax):
+                cost_limits.append(constraint)  # after all others, so that the penalties of soft limits are in the cost
+            elif isinstance(constraint, StockValueMax):
+                _stock_value_max(model, data, catalog, constraint)
+            elif isinstance(constraint, StockMin):
                 _stock_min(model, data, catalog, constraint)
             elif isinstance(constraint, StockMaxOnArrival):
                 _stock_max_on_arrival(model, data, catalog, constraint)
@@ -231,6 +272,8 @@ def add_constraints(model: planner.Model, data: planner.Data, catalog: Catalog, 
                 _lost_sales_max(model, data, catalog, constraint)
             else:  # pragma: no cover - the schema only allows the kinds above
                 raise RuleError([Issue("invalid", f"Unsupported constraint type {constraint.rule_type!r}.", [])])
+    for constraint in cost_limits:
+        _cost_max(model, constraint)
 
 
 # --- solving ------------------------------------------------------------------------------------
@@ -287,13 +330,21 @@ def solve_rules(
     ``hint_orders`` (the active plan) is a warm start and, with ``stickiness``, also what the plan should stay close to.
     """
     catalog = catalog or Catalog.load(database_path)
-    catalog = catalog_with_country_changes(catalog, rules)
+    catalog = catalog_with_rule_data(catalog, rules)
     data, data_changes = apply_data_changes(catalog, rules)
     model = planner.build_model(data)
     add_constraints(model, data, catalog, rules)
+    euros_per_unit = STICKINESS if stickiness is None else stickiness
     if hint_orders is not None:
-        add_stickiness(model, hint_orders, STICKINESS if stickiness is None else stickiness)
+        add_stickiness(model, hint_orders, euros_per_unit)
     result = planner.solve(model, deterministic_time, hint_orders)
+    if result is None and model.solver_status == "INFEASIBLE" and hint_orders is not None and euros_per_unit > 0:
+        # The tie-break only prefers one plan over another of equal cost, so it can never make a rule impossible.
+        # But CP-SAT 9.15 presolve reports INFEASIBLE for some models that have its absolute-difference terms (found with
+        # "30 days of Pantry stock"; the same rules without them are feasible). So decide feasibility without the tie-break.
+        return solve_rules(
+            database_path, rules, deterministic_time=deterministic_time, hint_orders=hint_orders, catalog=catalog, stickiness=0.0,
+        )
     checks = compile_checks(data, catalog, rules)
     if result is None:
         return PlanResult([], model.solver_status or "UNKNOWN", checks=checks, data_changes=data_changes)
@@ -345,6 +396,23 @@ def compile_checks(data: planner.Data, catalog: Catalog, rules: list[Rule]) -> l
                                 )
                             items.append([supplier_id, product_id, warehouse_id, week, constraint.max_units, unless])
                 checks.append({"type": "line_max", "items": items})
+            elif isinstance(constraint, StockValueMax):
+                checks.append({
+                    "type": "stock_value_max",
+                    "items": [[w, week, constraint.max_euros] for w in selection.warehouses for week in selection.weeks],
+                    "unit_values": {str(p): v for p, v in stock_unit_values(data, selection.products).items()},
+                })
+            elif isinstance(constraint, CostMax):
+                checks.append({"type": "cost_max", "value": constraint.max_euros})
+            elif isinstance(constraint, Aggregate) and constraint.per != "total":
+                for weeks in semantics.period_groups(data, selection.weeks, constraint.per):
+                    checks.append({
+                        "type": "sum", "measure": constraint.measure,
+                        "suppliers": _filter(selection.suppliers, data.suppliers),
+                        "products": _filter(selection.products, data.products),
+                        "warehouses": _filter(selection.warehouses, data.warehouses),
+                        "weeks": weeks, "op": constraint.op, "value": constraint.value, "penalty": constraint.penalty_per_unit,
+                    })
             else:
                 common = {
                     "suppliers": _filter(selection.suppliers, data.suppliers),

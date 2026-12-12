@@ -50,6 +50,16 @@
           ],
           "default": null,
           "title": "Penalty Per Unit"
+        },
+        "per": {
+          "default": "total",
+          "enum": [
+            "total",
+            "week",
+            "month"
+          ],
+          "title": "Per",
+          "type": "string"
         }
       },
       "required": [
@@ -96,6 +106,35 @@
         "value"
       ],
       "title": "CapacityChange",
+      "type": "object"
+    },
+    "CostMax": {
+      "additionalProperties": false,
+      "description": "The total cost of the plan (the README's total cost, with the penalties of soft limits) is at most ``max_euros``.\n\n``where`` is ignored: the limit is about the whole plan.",
+      "properties": {
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "cost_max",
+          "default": "cost_max",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "max_euros": {
+          "title": "Max Euros",
+          "type": "number"
+        }
+      },
+      "required": [
+        "max_euros"
+      ],
+      "title": "CostMax",
       "type": "object"
     },
     "DemandChange": {
@@ -173,6 +212,52 @@
         "quote"
       ],
       "title": "Evidence",
+      "type": "object"
+    },
+    "LaneChange": {
+      "additionalProperties": false,
+      "description": "A supplier that offers a product from now on (a new supplier and product pair), or new terms for an existing pair.\n\nUse it with all three values. For a later start (\"first order in week 3\") add an ``order_line_max`` with\n``max_units`` 0 for the earlier weeks.",
+      "properties": {
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "lane",
+          "default": "lane",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "supplier_id": {
+          "title": "Supplier Id",
+          "type": "integer"
+        },
+        "product_id": {
+          "title": "Product Id",
+          "type": "integer"
+        },
+        "price": {
+          "title": "Price",
+          "type": "number"
+        },
+        "lead_time_weeks": {
+          "title": "Lead Time Weeks",
+          "type": "integer"
+        },
+        "min_order_quantity": {
+          "title": "Min Order Quantity",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "supplier_id",
+        "product_id",
+        "price",
+        "lead_time_weeks",
+        "min_order_quantity"
+      ],
+      "title": "LaneChange",
       "type": "object"
     },
     "LeadTimeChange": {
@@ -555,12 +640,14 @@
             "discriminator": {
               "mapping": {
                 "aggregate": "#/$defs/Aggregate",
+                "cost_max": "#/$defs/CostMax",
                 "lost_sales_max": "#/$defs/LostSalesMax",
                 "order_line_max": "#/$defs/OrderLineMax",
                 "order_multiple": "#/$defs/OrderMultiple",
                 "order_total_min": "#/$defs/OrderTotalMin",
                 "stock_max_on_arrival": "#/$defs/StockMaxOnArrival",
-                "stock_min": "#/$defs/StockMin"
+                "stock_min": "#/$defs/StockMin",
+                "stock_value_max": "#/$defs/StockValueMax"
               },
               "propertyName": "rule_type"
             },
@@ -585,6 +672,12 @@
               },
               {
                 "$ref": "#/$defs/LostSalesMax"
+              },
+              {
+                "$ref": "#/$defs/StockValueMax"
+              },
+              {
+                "$ref": "#/$defs/CostMax"
               }
             ]
           },
@@ -597,6 +690,7 @@
               "mapping": {
                 "capacity": "#/$defs/CapacityChange",
                 "demand": "#/$defs/DemandChange",
+                "lane": "#/$defs/LaneChange",
                 "lead_time": "#/$defs/LeadTimeChange",
                 "min_order_quantity": "#/$defs/MinOrderQuantityChange",
                 "price": "#/$defs/PriceChange",
@@ -622,6 +716,9 @@
               },
               {
                 "$ref": "#/$defs/SupplierCountryChange"
+              },
+              {
+                "$ref": "#/$defs/LaneChange"
               }
             ]
           },
@@ -709,6 +806,35 @@
         "level"
       ],
       "title": "StockMin",
+      "type": "object"
+    },
+    "StockValueMax": {
+      "additionalProperties": false,
+      "description": "The value of the stock at the end of each matching week, per matching warehouse, is at most ``max_euros``.\n\nThe value of a unit is the lowest purchase price of its product over all its suppliers (the same price that the\nREADME uses for the remaining stock, but at 100%).",
+      "properties": {
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "stock_value_max",
+          "default": "stock_value_max",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "max_euros": {
+          "title": "Max Euros",
+          "type": "number"
+        }
+      },
+      "required": [
+        "max_euros"
+      ],
+      "title": "StockValueMax",
       "type": "object"
     },
     "SupplierCountryChange": {

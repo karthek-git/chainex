@@ -50,3 +50,38 @@ export interface PlanSummary {
 }
 
 export interface Attachment { name: string; content_base64: string; }
+
+// --- the bonus tracks ---------------------------------------------------------------------------------------
+
+export type PlanStatus = "open" | "reviewing" | "active";
+
+/** Track A: something found in the planners' log. */
+export interface PatternView {
+  id: string; kind: string; status: "proposed" | "not_proposed"; title: string; summary: string;
+  support: number; against: number; confidence: "high" | "medium" | "low" | "";
+  sample_ids: number[]; in_horizon: boolean; reason: string; notes: string[];
+  rule: unknown | null; rule_summary?: string; status_in_plan: PlanStatus | null;
+}
+
+export type Risk = "high" | "medium" | "low" | "none";
+export interface NewsView {
+  file_name: string; title: string; source: string; date: string; risk: Risk; why: string; topic: string;
+  products: string[]; suppliers: { id: number; name: string }[]; ask_supplier_ids: number[];
+}
+export interface InquiryView {
+  id: string; supplier_id: number; supplier_name: string; to: string; news_file: string; topic: string;
+  subject: string; body: string; purpose: string; sent: boolean;
+}
+export interface CandidateView {
+  id: string; title: string; quote: string; certainty: "clear" | "assumed"; name: string; summary: string;
+  assumptions: string[]; problems: string[]; status_in_plan: PlanStatus;
+}
+export interface ReplyView {
+  supplier_id: number; supplier_name: string; file_name: string; text: string; useful: boolean; summary: string;
+  no_effect: string[]; candidates: CandidateView[];
+}
+export interface BonusState {
+  ready: boolean; busy: string | null; patterns: PatternView[];
+  log: { rows: number; accepted: number; changed: number; rejected: number; first: string; last: string } | null;
+  news: NewsView[] | null; inquiries: InquiryView[] | null; replies: ReplyView[] | null;
+}

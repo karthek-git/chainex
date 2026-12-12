@@ -159,17 +159,41 @@ class Session:
                     ]
                     self._log("error", planner_text, error_reply, started)
                     return error_reply
-                if outcome.type == "proposal":
-                    self.pending = (outcome, interpretation, text)
-                    reply = {"type": "proposal", "text": outcome.summary}
-                else:
-                    reply = {"type": outcome.type, "text": outcome.text or "I cannot apply this rule."}
-                self.conversation += [
-                    {"role": "planner", "text": planner_text},
-                    {"role": "assistant", "text": f"({reply['type']}) {reply['text']}", "type": reply["type"]},
-                ]
-                self._log("message", planner_text, reply, started)
-                return reply
+                return self._conclude(text, planner_text, outcome, interpretation, started)
+            finally:
+                self.busy = None
+
+    def _conclude(self, text: str, planner_text: str, outcome: Outcome, interpretation: Interpretation, started: float) -> dict:
+        """Record the outcome of one message: a proposal waits for approval, anything else is just an answer."""
+        if outcome.type == "proposal":
+            self.pending = (outcome, interpretation, text)
+            reply = {"type": "proposal", "text": outcome.summary}
+        else:
+            reply = {"type": outcome.type, "text": outcome.text or "I cannot apply this rule."}
+        self.conversation += [
+            {"role": "planner", "text": planner_text},
+            {"role": "assistant", "text": f"({reply['type']}) {reply['text']}", "type": reply["type"]},
+        ]
+        self._log("message", planner_text, reply, started)
+        return reply
+
+    def review_rule(self, rule: Rule, message: str) -> dict:
+        """Review a rule that the system found itself (bonus tracks) in the normal way, without the AI step.
+
+        It is validated, planned and checked like a planner's rule, and then it waits for approval: nothing becomes
+        active here. ``message`` is what the chat shows as the planner's request.
+        """
+        with self.lock:
+            self.busy = {"kind": "message", "since": time.time()}
+            try:
+                self.pending = None
+                started = time.time()
+                interpretation = Interpretation(decision="proposal", reply=rule.description or rule.name, operation="add", rule=rule)
+                outcome = evaluate(
+                    self.database_path, self.catalog, self.previous.rules, interpretation, f"R{self.next_number}",
+                    self.previous, self.solve_time,
+                )
+                return self._conclude(message, message, outcome, interpretation, started)
             finally:
                 self.busy = None
 

@@ -154,3 +154,30 @@ td.r, th.r { text-align: right; }
 .stat-card .parts dt, .stat-card .parts dd { margin: 0; font: var(--type-body-medium); }
 @media (max-width: 1400px) { .stat-cards { grid-template-columns: 1fr 1fr; } }
 .stat-card.main .delta { color: inherit; }
+
+/* bonus tracks */
+.chip {
+  display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--shape-sm); font: var(--type-label-medium); text-decoration: none;
+  background: var(--md-sys-color-surface-container-high, var(--md-sys-color-surface-variant)); color: var(--md-sys-color-on-surface-variant);
+}
+.chip.ok { background: var(--md-sys-color-positive-container); color: var(--md-sys-color-on-positive-container); }
+.chip.warn { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
+.chip.risk-high { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+.chip.risk-medium { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
+.chip.risk-low { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.chip.conf-high { background: var(--md-sys-color-positive-container); color: var(--md-sys-color-on-positive-container); }
+.chip.conf-medium { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.step { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
+.step-head { display: flex; align-items: center; gap: 16px; }
+.step-num {
+  flex: none; width: 32px; height: 32px; border-radius: 16px; display: grid; place-items: center; font-weight: 500;
+  background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
+}
+.step-num.done { background: var(--md-sys-color-positive-container); color: var(--md-sys-color-on-positive-container); }
+.candidate { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--shape-md); background: var(--md-sys-color-surface-container); }
+.quote { margin: 0; padding-left: 12px; border-left: 3px solid var(--md-sys-color-outline-variant); color: var(--md-sys-color-on-surface-variant); }
+.assume { margin: 0; padding-left: 18px; color: var(--md-sys-color-on-surface-variant); }
+.email { padding: 8px 0; }
+.evidence { display: flex; align-items: center; gap: 12px; }
+.evidence .bar { flex: 1; display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--md-sys-color-surface-variant); }
+.evidence .for { background: var(--md-sys-color-positive); } .evidence .against { background: var(--md-sys-color-error); }

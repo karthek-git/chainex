@@ -41,12 +41,14 @@ def load_env_file(path: Path) -> None:
 load_env_file(SRC.parent / ".env")  # before the modules below read their settings
 
 from chainex.interpreter import Interpreter, OpenAIInterpreter  # noqa: E402
+from chainex.bonus.service import BonusError, BonusService  # noqa: E402
+from chainex.bonus.signals import Analyst, OpenAIAnalyst  # noqa: E402
 from chainex.session import Session  # noqa: E402
 
 FRONTEND_DIR = Path(os.environ.get("FRONTEND_DIR", SRC / "web" / "dist"))
 
 
-def make_handler(session: Session):
+def make_handler(session: Session, bonus: BonusService):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -112,6 +114,8 @@ def make_handler(session: Session):
                     return self.reply(session.plan_summary())
                 if path == "/api/history":
                     return self.reply(session.history())
+                if path == "/api/bonus/state":
+                    return self.reply(bonus.state())
             except Exception as error:
                 traceback.print_exc()
                 return self.reply({"error": str(error)}, 500)
@@ -136,7 +140,20 @@ def make_handler(session: Session):
                     return self.reply(session.approve())
                 if path == "/api/reject":
                     return self.reply(session.reject())
+                if path == "/api/bonus/news":
+                    return self.reply(bonus.run_news())
+                if path == "/api/bonus/inquiries":
+                    ids = body.get("supplier_ids") or []
+                    if not isinstance(ids, list) or not all(isinstance(i, int) for i in ids):
+                        return self.reply({"error": "supplier_ids must be a list of numbers"}, 400)
+                    return self.reply(bonus.run_inquiries(ids))
+                if path == "/api/bonus/replies":
+                    return self.reply(bonus.run_replies())
+                if path == "/api/bonus/review":
+                    return self.reply(bonus.review(str(body.get("id", ""))))
                 self.reply({"error": "unknown path"}, 404)
+            except BonusError as error:
+                self.reply({"error": str(error)}, 400)
             except (ValueError, json.JSONDecodeError) as error:
                 self.reply({"error": f"bad request: {error}"}, 400)
             except Exception as error:
@@ -149,9 +166,9 @@ def make_handler(session: Session):
     return Handler
 
 
-def serve(session: Session, port: int) -> ThreadingHTTPServer:
+def serve(session: Session, port: int, bonus: BonusService) -> ThreadingHTTPServer:
     """Listen first, so that /health answers (503) while the basic plan is prepared; then become ready."""
-    server = ThreadingHTTPServer(("0.0.0.0", port), make_handler(session))
+    server = ThreadingHTTPServer(("0.0.0.0", port), make_handler(session, bonus))
     server.daemon_threads = True
     threading.Thread(target=server.serve_forever, daemon=True).start()
     session.start()
@@ -175,12 +192,13 @@ def locate_state() -> tuple[str, str | None]:
     return str(database_path), str(state_dir)
 
 
-def main(interpreter: Interpreter | None = None) -> None:
+def main(interpreter: Interpreter | None = None, analyst: Analyst | None = None) -> None:
     database_path, state_dir = locate_state()
     port = int(os.environ.get("PORT", "8000"))
     session = Session(database_path, interpreter or OpenAIInterpreter(), state_dir=state_dir)
+    bonus = BonusService(session, KIT, analyst or OpenAIAnalyst(), state_dir=state_dir)
     print(f"Preparing the basic plan ...", flush=True)
-    server = serve(session, port)
+    server = serve(session, port, bonus)
     print(f"Ready on port {port}.", flush=True)
     try:
         threading.Event().wait()

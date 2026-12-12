@@ -42,9 +42,10 @@ Constraint rule types (the field "rule_type"):
 - stock_min: stock at the end of each week (when="end", safety stock) or at the start after deliveries (when="start") is at least `level` {value, unit "units"|"days"}. Days use the 13-week forecast; the program converts. It applies from the first week a new order can arrive unless the planner names weeks.
 - stock_max_on_arrival: in a week in which a new order arrives, the stock at the start of that week after deliveries is at most `level`. Use it for "never hold more than N days/units" (the program defines it this way).
 - order_line_max: each order line (supplier, product, warehouse, week) has at most max_units. max_units 0 forbids orders: use it for supplier closures and order rhythms. For "only every second week starting in week 1" list the FORBIDDEN weeks (2,4,6,...,12) in where.weeks. unless_start_stock_below {value, unit} lifts the limit when the product's start stock is below it ("except for products with less than 10 days of stock").
-- aggregate: a total over the matching order lines. measure "quantity" (units), "spend" (purchase cost in euros, no order fees) or "orders" (number of orders); op "<=" or ">="; value. Weeks mean the week an order is PLACED. penalty_per_unit makes it a soft limit.
+- aggregate: a total over the matching order lines. measure "quantity" (units), "spend" (purchase cost in euros, no order fees) or "orders" (number of orders); op "<=" or ">="; value. Weeks mean the week an order is PLACED. penalty_per_unit makes it a soft limit. `per`: "total" (default, one limit for all matching weeks), "week" (the limit applies to each week on its own: "at most 1,500 units per week") or "month" (each calendar month on its own: "2,500 units per month").
+- stock_value_max: the value of the stock at the end of each matching week, per warehouse, is at most max_euros (a unit counts at the lowest purchase price of its product). cost_max: the total cost of the plan is at most max_euros ("the plan must not cost more than ...").
 - order_multiple: each order line is a multiple of `multiple` units. order_total_min: each order has at least min_units in total. lost_sales_max: at most max_units of sales lost.
-Data changes (values the rule changes; later calculations use them): capacity (mode "set" units or "multiply" factor, e.g. 40% available = multiply 0.4), price, lead_time, min_order_quantity, demand, supplier_country (when the planner states a missing value, such as "Mekoralis Trading is in Vietnam": use supplier_country with that supplier's id).
+Data changes (values the rule changes; later calculations use them): capacity (mode "set" units or "multiply" factor, e.g. 40% available = multiply 0.4), price, lead_time, min_order_quantity, demand, supplier_country (when the planner states a missing value, such as "Mekoralis Trading is in Vietnam": use supplier_country with that supplier's id), lane (a supplier offers a product that it did not offer before, or on new terms: supplier_id, product_id, price, lead_time_weeks, min_order_quantity; all three terms are needed, otherwise ask. A later first order week is an order_line_max with max_units 0 for the weeks before it).
 
 # Operations
 - "add" (default): a new rule. Existing rules stay active. If the planner adds a rule for a later period and says the earlier period stays, add a scoped rule.
@@ -124,8 +125,8 @@ def build_messages(request: Request) -> list[dict]:
     ]
 
 
-def strict_schema() -> dict:
-    """The JSON schema of ``Interpretation`` in the form that OpenAI's strict structured outputs accept.
+def strict_schema(model=Interpretation) -> dict:
+    """The JSON schema of a pydantic model (by default ``Interpretation``) in the form that OpenAI's strict structured outputs accept.
 
     Every property is required and nullable fields are explicit; unions use anyOf (not oneOf), and
     defaults and discriminators, which strict mode does not take, are removed. The answer is validated
@@ -143,7 +144,7 @@ def strict_schema() -> dict:
             return [clean(v) for v in node]
         return node
 
-    return clean(to_strict_json_schema(Interpretation))
+    return clean(to_strict_json_schema(model))
 
 
 class OpenAIInterpreter:
@@ -169,6 +170,11 @@ class OpenAIInterpreter:
         return self._client
 
     def interpret(self, request: Request) -> Interpretation:
+        return self.complete(build_messages(request), Interpretation, "interpretation", self._schema)
+
+    def complete(self, messages: list[dict], model_cls, name: str, schema: dict | None = None):
+        """Ask the model for an answer in the form of ``model_cls`` (strict structured output), with pauses between retries."""
+        schema = schema or strict_schema(model_cls)
         client = self._client_or_raise()
         extra = {}
         if os.environ.get("OPENAI_REASONING_EFFORT"):
@@ -184,11 +190,11 @@ class OpenAIInterpreter:
             try:
                 response = client.responses.create(
                     model=self.model,
-                    input=build_messages(request),
-                    text={"format": {"type": "json_schema", "name": "interpretation", "strict": True, "schema": self._schema}},
+                    input=messages,
+                    text={"format": {"type": "json_schema", "name": name, "strict": True, "schema": schema}},
                     **extra,
                 )
-                return Interpretation.model_validate_json(response.output_text)
+                return model_cls.model_validate_json(response.output_text)
             except Exception as error:  # network, schema or refusal: try again, then report
                 last_error = error
         raise RuntimeError(f"The language step failed: {last_error}")
