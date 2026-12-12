@@ -20,6 +20,8 @@ Docker, as in the final test (from the repository root): `docker build -t team .
 |---|---|
 | How it works: rule format, solver adapter, validator, session, HTTP | `src/chainex/` (`schema.py`, `engine.py`, `validator.py`, `session.py`, `server.py`) |
 | Decision log (one page) | `docs/DECISIONS.md` |
+| **Presentation** (Marp markdown slides) | `docs/PRESENTATION.md` |
+| Reworded example cases (32) and how to run them | `src/chainex/tests/variants/` |
 | Our own evaluation: results per level, cost, time, known failures | `docs/EVALUATION.md` |
 | The rule format with examples, and its JSON schema | `docs/schema.md`, `docs/schema.json` |
 | **Bonus track A**: rules found in the planners' log | `src/chainex/bonus/patterns.py`; the page "Insights" |
