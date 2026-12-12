@@ -5,7 +5,7 @@ const icon = (children: ReactNode) => (
 );
 
 export const PAGES = [
-  { id: "workspace", label: "Workspace", icon: icon(<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M14 4v16M6 9h5M6 13h5" /></>) },
+  { id: "workspace", label: "Home", icon: icon(<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M14 4v16M6 9h5M6 13h5" /></>) },
   { id: "rules", label: "Active rules", icon: icon(<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" />) },
   { id: "history", label: "History", icon: icon(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>) },
   { id: "data", label: "Data issues", icon: icon(<path d="M12 3l10 18H2L12 3zM12 10v5M12 18h.01" />) },

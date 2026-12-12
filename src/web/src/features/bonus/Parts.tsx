@@ -12,7 +12,7 @@ export function RiskChip({ risk }: { risk: Risk }) {
 export function ReviewButton({ id, status, blocked }: { id: string; status: PlanStatus | null | undefined; blocked?: string }) {
   const { review, working } = useStore();
   if (status === "active") return <span className="chip ok">Active rule</span>;
-  if (status === "reviewing") return <a className="chip warn" href="#workspace">Waiting for your approval in the workspace</a>;
+  if (status === "reviewing") return <a className="chip warn" href="#workspace">Waiting for your approval on the Home tab</a>;
   return (
     <div className="row" style={{ justifyContent: "flex-end" }}>
       {blocked && <span className="muted grow">{blocked}</span>}

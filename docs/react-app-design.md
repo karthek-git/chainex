@@ -80,7 +80,7 @@ Desktop-first. A navigation rail on the left, a top app bar, the page in the mid
 └────┴─────────────────────────────────────────────────┴───────────────────┘
 ```
 
-Rail destinations (now): **Workspace**, **Rules**, **History**, **Data issues**. A badge on Data issues shows the count.
+Rail destinations (now): **Home** (the page that held the plan and the chat; id `workspace`), **Rules**, **History**, **Data issues**. A badge on Data issues shows the count.
 
 ### 5.2 Reply cards
 
