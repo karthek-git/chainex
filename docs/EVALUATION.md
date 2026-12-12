@@ -17,6 +17,8 @@ What we tested, how, the results per level, cost and response time, and the fail
 | Second model | `gpt-6.2-sol` | 95.4% (before the ex-03 fix) |
 | After the vocabulary extension and the tie-break change | `gpt-6.2-sol` | 72.2% (see below) |
 | After the fix | `gpt-6.2-sol` | **99.9%** |
+| In the container, before the crash fix | `gpt-6.2-sol` | **99.9%** |
+| In the container, after the crash fix (final code) | `gpt-6.2-sol` | **99.9%** |
 
 Final run by level: Level 1 3.00/3, Level 2 7.00/7, Level 3 4.00/4, Level 4 7.00/7, Level 5 2.00/2, long case 9.92/10.
 
@@ -39,7 +41,8 @@ The one miss was a real crash. An impossible cost cap ("the whole plan must stay
 ## Cost and time
 
 - The tie-break matters for the long case: ex-16 scored 9.25 without it and 9.42 to 9.92 with it.
-- Response time per turn is 30 to 75 s. In the container with 4 CPUs each case took 68 to 73 s against 40 to 48 s on the development machine (12 cores). One solve per `/message`; `/approve` answers from the cache; the basic plan is precomputed at build time and the container is ready in under a second.
+- Response time per turn is 30 to 75 s. In the container with 4 CPUs the cases other than the long one took 50 to 160 s each (see the container run below), against about 40 to 75 s on the development machine (12 cores). One solve per `/message`; `/approve` answers from the cache; the basic plan is precomputed at build time and the container is ready in under a second.
+- **Container run on the final code** (Podman, image 426 MB, 4 CPUs, 6 GB): all 17 cases scored 99.9% with the same per-level points as above; only three turns of the long case ex-16 scored below 1.00 (0.96, 0.99 and 0.97, all "plan correct"). Total 2,575 s (42.9 minutes of the 120). Slowest: ex-16 942 s for its ten turns, ex-07 160 s, ex-12 140 s. Peak about 325% CPU and 535 MB of memory. The container log has no crash trace. The earlier run before the crash fix took 36.2 minutes; part of the difference is other work that ran on the same machine, and part may be the child process that now runs each solve with a hint.
 - The limits of the final test (5 minutes per call, 120 minutes in total) fit with room to spare.
 
 ## Bonus tracks
@@ -51,7 +54,7 @@ The one miss was a real crash. An impossible cost cap ("the whole plan must stay
 
 1. **Model wording.** Scores come from 17 cases, 32 reworded copies, 18 unseen rules and the bonus material. Other wording and new rule types in the final test may still produce a needless question (score 0) or a wrong plan (-0.5). Mitigation: strict output schema, validation before solving, every plan checked by the kit's checker before it is shown.
 2. **Cost in long conversations.** The more rules are active, the harder the model; the last long-case turn can end a few percent above the reference. The tie-break and warm starts reduce it.
-3. **The solver quirk above.** The fallback decides feasibility correctly, but a solve that falls back takes about twice as long. We have only seen it in cases that finish well within the limits.
+3. **The solver quirks above.** The native abort on an impossible rule with a hint is closed (child process, see "Rule types the examples never use"). The fallback decides feasibility correctly, but a solve that falls back takes about twice as long. We have only seen it in cases that finish well within the limits.
 4. **Vocabulary limits.** Not covered: shelf-life expiry of stock and soft preferences ("prefer supplier X"). Such rules are declined with a reason, not approximated. The stock value cap counts each unit at the lowest purchase price.
 5. **Rules that look at infeasibility** use up to 8 s per probe and at most one probe per active rule; with many active rules this adds a few minutes in the worst case.
 6. **Track B quality depends on the model.** The reading is not deterministic; vague dates may shift by a week, which is why uncertain readings are marked "assumed" and shown for review.
