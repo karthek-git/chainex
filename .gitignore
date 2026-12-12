@@ -58,3 +58,10 @@ captures/
 .DS_Store
 Thumbs.db
 *.swp
+
+# Cached basic plan
+src/chainex/cache/
+
+# Local working database and saved state of the service
+/state/
+app/

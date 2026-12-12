@@ -1,0 +1,15 @@
+.git
+.idea
+app
+**/.venv
+**/__pycache__
+**/*.pyc
+.env
+.env.*
+**/report.json
+**/plan.json
+**/*.original.sqlite
+src/web/node_modules
+src/web/dist
+state
+src/chainex/cache

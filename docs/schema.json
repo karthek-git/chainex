@@ -1,0 +1,1100 @@
+{
+  "$defs": {
+    "Aggregate": {
+      "additionalProperties": false,
+      "description": "A limit on a total over all matching order lines: units, spend in euros, or number of orders.",
+      "properties": {
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "aggregate",
+          "default": "aggregate",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "measure": {
+          "enum": [
+            "quantity",
+            "spend",
+            "orders"
+          ],
+          "title": "Measure",
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "<=",
+            ">="
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "penalty_per_unit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Penalty Per Unit"
+        }
+      },
+      "required": [
+        "measure",
+        "op",
+        "value"
+      ],
+      "title": "Aggregate",
+      "type": "object"
+    },
+    "CapacityChange": {
+      "additionalProperties": false,
+      "description": "The capacity of the matching warehouses in the matching weeks.",
+      "properties": {
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "capacity",
+          "default": "capacity",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "mode": {
+          "default": "set",
+          "enum": [
+            "set",
+            "multiply"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "CapacityChange",
+      "type": "object"
+    },
+    "DemandChange": {
+      "additionalProperties": false,
+      "description": "The forecast of the matching products, warehouses and weeks.",
+      "properties": {
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "demand",
+          "default": "demand",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "mode": {
+          "default": "multiply",
+          "enum": [
+            "set",
+            "multiply"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "DemandChange",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "Where in a document a rule comes from.",
+      "properties": {
+        "file_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Name"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "quote"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "LeadTimeChange": {
+      "additionalProperties": false,
+      "properties": {
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "lead_time",
+          "default": "lead_time",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "weeks_value": {
+          "title": "Weeks Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "weeks_value"
+      ],
+      "title": "LeadTimeChange",
+      "type": "object"
+    },
+    "LostSalesMax": {
+      "additionalProperties": false,
+      "description": "The matching products, warehouses and weeks lose at most this many units of sales together.",
+      "properties": {
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "lost_sales_max",
+          "default": "lost_sales_max",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "max_units": {
+          "title": "Max Units",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_units"
+      ],
+      "title": "LostSalesMax",
+      "type": "object"
+    },
+    "MinOrderQuantityChange": {
+      "additionalProperties": false,
+      "properties": {
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "min_order_quantity",
+          "default": "min_order_quantity",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "units": {
+          "title": "Units",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "units"
+      ],
+      "title": "MinOrderQuantityChange",
+      "type": "object"
+    },
+    "OrderLineMax": {
+      "additionalProperties": false,
+      "description": "Each matching order line has at most ``max_units`` units. Zero forbids the order.\n\n``unless_start_stock_below`` lifts the limit for a product in a week in\nwhich its start stock is below the threshold (an exception).",
+      "properties": {
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "order_line_max",
+          "default": "order_line_max",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "max_units": {
+          "default": 0,
+          "title": "Max Units",
+          "type": "integer"
+        },
+        "unless_start_stock_below": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Threshold"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "OrderLineMax",
+      "type": "object"
+    },
+    "OrderMultiple": {
+      "additionalProperties": false,
+      "description": "Each matching order line is a multiple of this many units.",
+      "properties": {
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "order_multiple",
+          "default": "order_multiple",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "multiple": {
+          "title": "Multiple",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "multiple"
+      ],
+      "title": "OrderMultiple",
+      "type": "object"
+    },
+    "OrderTotalMin": {
+      "additionalProperties": false,
+      "description": "Each order (all matching lines of one supplier, warehouse and week) has at least this many units.",
+      "properties": {
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "order_total_min",
+          "default": "order_total_min",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "min_units": {
+          "title": "Min Units",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "min_units"
+      ],
+      "title": "OrderTotalMin",
+      "type": "object"
+    },
+    "PriceChange": {
+      "additionalProperties": false,
+      "description": "The price of the matching supplier and product pairs, optionally only in some weeks.",
+      "properties": {
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "price",
+          "default": "price",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "mode": {
+          "default": "set",
+          "enum": [
+            "set",
+            "multiply"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "PriceChange",
+      "type": "object"
+    },
+    "ProductFilter": {
+      "additionalProperties": false,
+      "description": "Which products. Fields combine with AND; the values inside one list combine with OR.",
+      "properties": {
+        "product_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Ids"
+        },
+        "product_categories": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Categories"
+        },
+        "product_name_contains": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Name Contains"
+        },
+        "product_supplier_countries": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Supplier Countries"
+        },
+        "product_supplier_match": {
+          "anyOf": [
+            {
+              "enum": [
+                "any",
+                "all"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Supplier Match"
+        },
+        "product_shelf_life_days_max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Shelf Life Days Max"
+        },
+        "product_shelf_life_days_min": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Shelf Life Days Min"
+        },
+        "exclude_product_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclude Product Ids"
+        },
+        "exclude_product_categories": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclude Product Categories"
+        }
+      },
+      "title": "ProductFilter",
+      "type": "object"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "default": "",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "constraints": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "aggregate": "#/$defs/Aggregate",
+                "lost_sales_max": "#/$defs/LostSalesMax",
+                "order_line_max": "#/$defs/OrderLineMax",
+                "order_multiple": "#/$defs/OrderMultiple",
+                "order_total_min": "#/$defs/OrderTotalMin",
+                "stock_max_on_arrival": "#/$defs/StockMaxOnArrival",
+                "stock_min": "#/$defs/StockMin"
+              },
+              "propertyName": "rule_type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/StockMin"
+              },
+              {
+                "$ref": "#/$defs/StockMaxOnArrival"
+              },
+              {
+                "$ref": "#/$defs/OrderLineMax"
+              },
+              {
+                "$ref": "#/$defs/Aggregate"
+              },
+              {
+                "$ref": "#/$defs/OrderMultiple"
+              },
+              {
+                "$ref": "#/$defs/OrderTotalMin"
+              },
+              {
+                "$ref": "#/$defs/LostSalesMax"
+              }
+            ]
+          },
+          "title": "Constraints",
+          "type": "array"
+        },
+        "data_changes": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "capacity": "#/$defs/CapacityChange",
+                "demand": "#/$defs/DemandChange",
+                "lead_time": "#/$defs/LeadTimeChange",
+                "min_order_quantity": "#/$defs/MinOrderQuantityChange",
+                "price": "#/$defs/PriceChange",
+                "supplier_country": "#/$defs/SupplierCountryChange"
+              },
+              "propertyName": "rule_type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/CapacityChange"
+              },
+              {
+                "$ref": "#/$defs/PriceChange"
+              },
+              {
+                "$ref": "#/$defs/LeadTimeChange"
+              },
+              {
+                "$ref": "#/$defs/MinOrderQuantityChange"
+              },
+              {
+                "$ref": "#/$defs/DemandChange"
+              },
+              {
+                "$ref": "#/$defs/SupplierCountryChange"
+              }
+            ]
+          },
+          "title": "Data Changes",
+          "type": "array"
+        },
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "title": "Rule",
+      "type": "object"
+    },
+    "StockMaxOnArrival": {
+      "additionalProperties": false,
+      "description": "In a week in which a new order arrives, the start stock (after deliveries) stays at or below a level.",
+      "properties": {
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "stock_max_on_arrival",
+          "default": "stock_max_on_arrival",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "level": {
+          "$ref": "#/$defs/Threshold"
+        }
+      },
+      "required": [
+        "level"
+      ],
+      "title": "StockMaxOnArrival",
+      "type": "object"
+    },
+    "StockMin": {
+      "additionalProperties": false,
+      "description": "Stock must not fall below a level.\n\n``when=\"end\"``: the stock at the end of each week (safety stock). It applies\nfrom the first week in which a new order of the product can arrive, or from\n``where.from_week`` if that is later. ``when=\"start\"``: the stock at the\nstart of the week, after deliveries.",
+      "properties": {
+        "where": {
+          "$ref": "#/$defs/Where"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "stock_min",
+          "default": "stock_min",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "level": {
+          "$ref": "#/$defs/Threshold"
+        },
+        "when": {
+          "default": "end",
+          "enum": [
+            "end",
+            "start"
+          ],
+          "title": "When",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level"
+      ],
+      "title": "StockMin",
+      "type": "object"
+    },
+    "SupplierCountryChange": {
+      "additionalProperties": false,
+      "description": "Fills or corrects a master-data value that the planner states, such as a missing country.",
+      "properties": {
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "rule_type": {
+          "const": "supplier_country",
+          "default": "supplier_country",
+          "title": "Rule Type",
+          "type": "string"
+        },
+        "supplier_id": {
+          "title": "Supplier Id",
+          "type": "integer"
+        },
+        "country": {
+          "title": "Country",
+          "type": "string"
+        }
+      },
+      "required": [
+        "supplier_id",
+        "country"
+      ],
+      "title": "SupplierCountryChange",
+      "type": "object"
+    },
+    "Threshold": {
+      "additionalProperties": false,
+      "description": "A stock level in units, or in days of forecast demand.",
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "default": "units",
+          "enum": [
+            "units",
+            "days"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "Threshold",
+      "type": "object"
+    },
+    "Where": {
+      "additionalProperties": false,
+      "description": "Which products, suppliers, warehouses and weeks a constraint is about.\n\nA field that is ``None`` (or an empty list) does not filter. Different\nfields combine with AND; the values inside one list combine with OR;\n``exclude_*`` fields remove things after the include filters.",
+      "properties": {
+        "product_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Ids"
+        },
+        "product_categories": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Categories"
+        },
+        "product_name_contains": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Name Contains"
+        },
+        "product_supplier_countries": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Supplier Countries"
+        },
+        "product_supplier_match": {
+          "anyOf": [
+            {
+              "enum": [
+                "any",
+                "all"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Supplier Match"
+        },
+        "product_shelf_life_days_max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Shelf Life Days Max"
+        },
+        "product_shelf_life_days_min": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Shelf Life Days Min"
+        },
+        "exclude_product_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclude Product Ids"
+        },
+        "exclude_product_categories": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclude Product Categories"
+        },
+        "exclude_products_like": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProductFilter"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "supplier_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supplier Ids"
+        },
+        "supplier_countries": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supplier Countries"
+        },
+        "exclude_supplier_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclude Supplier Ids"
+        },
+        "warehouse_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Warehouse Ids"
+        },
+        "exclude_warehouse_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclude Warehouse Ids"
+        },
+        "weeks": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weeks"
+        },
+        "from_week": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Week"
+        },
+        "to_week": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "To Week"
+        },
+        "exclude_weeks": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclude Weeks"
+        }
+      },
+      "title": "Where",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "What the AI step returns for one message of the planner.",
+  "properties": {
+    "decision": {
+      "enum": [
+        "proposal",
+        "question",
+        "data_gap",
+        "decline"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "reply": {
+      "default": "",
+      "title": "Reply",
+      "type": "string"
+    },
+    "operation": {
+      "default": "add",
+      "enum": [
+        "add",
+        "replace",
+        "remove"
+      ],
+      "title": "Operation",
+      "type": "string"
+    },
+    "target_rule_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Target Rule Ids",
+      "type": "array"
+    },
+    "rule": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Rule"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "decision"
+  ],
+  "title": "Interpretation",
+  "type": "object"
+}
