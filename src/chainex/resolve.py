@@ -66,7 +66,7 @@ def resolve_suppliers(where: Where, catalog: Catalog) -> tuple[list[int], list[I
             country = catalog.supplier_country(supplier_id)
             if country is None:
                 name = catalog.supplier_name(supplier_id)
-                issues.append(Issue("data_gap", f"The country of supplier {name} is missing, so I cannot tell whether it is in {', '.join(sorted(wanted))}.", [name]))
+                issues.append(Issue("data_gap", f"Your rule covers suppliers in {', '.join(sorted(wanted))}. The country of supplier {name} is missing, so I cannot tell whether the rule covers it.", [name]))
             elif country in wanted:
                 matched.add(supplier_id)
         suppliers = matched

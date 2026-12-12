@@ -90,6 +90,17 @@ def test_unknown_ids_are_reported(catalog):
 # --- data gaps and ambiguity (ex-11) ----------------------------------------------------
 
 
+def test_a_region_rule_names_the_countries_it_covers_and_the_supplier_without_a_country(catalog):
+    # "The Asian suppliers" reaches the validator as a list of countries. The message must say that the list is
+    # what the rule covers, so the planner does not read it as a question about Thailand alone.
+    selection = resolve(Where(supplier_countries=["Thailand"]), catalog)
+    gap = next(i for i in selection.issues if i.kind == "data_gap")
+    assert gap.mention == ["Mekoralis Trading"]
+    assert "Your rule covers suppliers in Thailand." in gap.message
+    assert "country of supplier Mekoralis Trading is missing" in gap.message
+    assert "whether the rule covers it" in gap.message
+
+
 def test_missing_country_is_a_data_gap_that_names_supplier_and_products(catalog):
     selection = resolve(Where(product_supplier_countries=["Thailand"], product_supplier_match="any"), catalog)
     gap = next(i for i in selection.issues if i.kind == "data_gap")
