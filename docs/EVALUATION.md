@@ -2,42 +2,44 @@
 
 What we tested, how, the results per level, cost and response time, and the failures we know about.
 
-## What was tested, and what was not
+## What was tested
 
-The AI step (language to typed rule) needs an OpenAI key. During development we had none, so **the AI step has not been run against a live model yet**. Everything after it has been tested end to end:
+- **Unit and integration tests:** `src/chainex/tests/`, 65 tests, all passing. They cover scope resolution, days-of-stock conversion, data gaps, ambiguity, conflicts, capacity, the rule vocabulary (per week and per month limits, new lanes, stock value, total cost), the tie-break, both bonus tracks and the service flow. A stand-in language step (`oracle.py`) returns the interpretation a correct model should give, so these tests need no key.
+- **Web app:** 19 vitest tests, `tsc --noEmit` clean, production build succeeds.
+- **The kit's own test script** (`challenge/tests/run_tests.py`, 17 example cases, 33 turns) against the running service, with the real model and the kit's checker.
+- **Container:** the image builds with Podman from `Dockerfile` and runs with `--cpus=4 --memory=6g`.
 
-- `src/chainex/tests/oracle.py` is a stand-in AI step that returns the interpretation a correct model should return for each example message. With it the service ran through the kit's own `tests/run_tests.py` over HTTP: validation, planning, verification, approval, explanations and the interface.
-- `src/chainex/tests/` has 25 unit tests (no key, no solver): scope resolution against the example numbers, days-of-stock conversion, data-gap and ambiguity detection, conflicts, capacity, operations.
-- `PYTHONPATH=src python -m chainex.reference_eval` solves the example rules in our rule format and judges each plan with the kit's checker against each case's own reference checks and reference cost.
+## Results with the real model (17 cases)
 
-## Results with the stand-in AI step (kit test script, 17 example cases, 33 turns)
-
-Solver limit 20 s per solve, this machine (12 cores).
-
-| Level | Points | Notes |
+| Run | Model | Score |
 |---|---|---|
-| 1 Simple | 2.98 / 3 | cost score 0.98 on ex-03 |
-| 2 Combined | 7.00 / 7 | |
-| 3 Documents | 3.96 / 4 | |
-| 4 Difficult | 7.00 / 7 | questions and declines named the cause: Mekoralis missing country, the 45-day snack rule against a 30-day maximum, 90 days against warehouse capacity |
-| 5 New concept | 1.95 / 2 | |
-| Long (10 turns) | 9.25 / 10 | turn 9 scored 0.70 (cost); turns 1-3 score 1.00 |
-| **Total** | **about 98%** | 91.1% in the first run, then ex-11 rerun after a fixed bug: 2/2 |
+| First live run | `gpt-5.5` | 99.1% |
+| Second model | `gpt-6.2-sol` | 95.4% (before the ex-03 fix) |
+| After the vocabulary extension and the tie-break change | `gpt-6.2-sol` | 72.2% (see below) |
+| After the fix | `gpt-6.2-sol` | **99.9%** |
 
-The 98% is an upper bound for what the rest of the system can do. The score of the real system is capped by the AI step, which is not measured yet.
+Final run by level: Level 1 3.00/3, Level 2 7.00/7, Level 3 4.00/4, Level 4 7.00/7, Level 5 2.00/2, long case 9.92/10.
+
+### The regression we found and fixed
+
+The tie-break prefers the active plan when two plans cost the same (a 0.01 euro penalty per unit of difference). With it on, five cases (ex-09, ex-11 turn 2, ex-12, ex-13 turn 2, ex-17) answered "no plan can satisfy all active rules", although the rules are feasible. With the tie-break off they pass. The solver (OR-Tools 9.15) reports INFEASIBLE in presolve for some models that contain its absolute-difference terms; one order line (Mekoralis, week 1) is enough to trigger it, and a very wide variable domain hides it. We did not find the solver-side reason. The fix is in `engine.solve_rules`: when a solve with the tie-break is INFEASIBLE, it is repeated without the tie-break, and only that result decides feasibility. `test_the_tie_break_never_makes_a_possible_rule_impossible` guards it.
 
 ## Cost and time
 
-- Costs of the examples: -0.04% to +3.8% above the reference cost, except in the long case, where later turns reached +8% to +13% at a 20 s limit. The cost score is 1 within 1% and falls to 0 at 10%.
-- Response time per turn: 25 to 30 s at the 20 s limit (one solve per `/message`; `/approve` answers from the cache). The long case took 300 s in total. The basic plan is cached at build time.
-- The time budget of the final test is 120 minutes for about twice as many cases. At about 30 s per turn this fits; at the default 30 s limit and on 4 CPUs it needs to be measured.
+- The tie-break matters for the long case: ex-16 scored 9.25 without it and 9.42 to 9.92 with it.
+- Response time per turn is 30 to 75 s. In the container with 4 CPUs each case took 68 to 73 s against 40 to 48 s on the development machine (12 cores). One solve per `/message`; `/approve` answers from the cache; the basic plan is precomputed at build time and the container is ready in under a second.
+- The limits of the final test (5 minutes per call, 120 minutes in total) fit with room to spare.
+
+## Bonus tracks
+
+- **Track A (rules nobody wrote down):** `suggestion_log.csv` is mined with plain statistics, without a model. It proposes two rules with their evidence (Mekoralis in multiples of 500: 90 for, 0 against; Wiszelka closed in week 8: 9 for, 0 against), shows a third that lies outside the plan, and lists what it did not propose with the reason (for example one-time decisions, and a seasonal rise of +15 to +17% where 53 rows show no change). All 612 kept rows were checked against the order database and match exactly.
+- **Track B (news to rules):** against the real model, `python -m chainex.tests.bonus_eval` found 11 of the 12 expected constraints with one extra. The difference is the Mekoralis closure around Tet, where the date is vague: the model blocked weeks 5 to 7 and the reference says 5 to 6; it correctly marked that reading "assumed". All six news items got an acceptable risk level and all quotes were real. Every proposal goes through the same validation, solve and check as a planner's rule and waits for approval.
 
 ## Known failures and risks
 
-1. **AI step not tested live.** The prompt and the strict output schema are written and the schema is checked offline, but wording robustness, wrong ids and needless questions have not been measured. This is the largest risk. First job once a key is available: run the 17 examples plus reworded variants and count unnecessary questions.
-2. **Cost in long conversations.** The more rules are active, the harder the model is; at a short limit the plan is a few percent too expensive (ex-16 turns 5, 7, 8, 10). Fixes to try: a longer limit when few turns remain, better warm starts, tighter variable bounds.
-3. **4 CPUs.** All timings are from a 12-core machine. The planner asks for 8 workers; the real container has 4.
-4. **Docker image not built.** Docker was not available on the development machine, so `Dockerfile` (now at the repository root) is untested (it only installs requirements, runs `chainex.precompute` and starts `chainex.server`).
-5. **Vocabulary limits.** Not covered: `stock_value_max` and `cost_max` checks, creating new supplier lanes, rules about shelf-life expiry of stock, and soft preferences ("prefer supplier X"). Such rules are declined with a reason, not approximated.
-6. **Unsupported situations that need a human decision:** a rule that is only feasible by breaking an existing one asks whether to replace it; it never replaces silently.
-7. **Rules that look at infeasibility** use up to 8 s per probe and at most one probe per active rule; with many active rules this adds a few minutes in the worst case.
+1. **Model wording.** Scores come from 17 cases plus the bonus material. Reworded requests in the final test may still produce a needless question (score 0) or a wrong plan (-0.5). Mitigation: strict output schema, validation before solving, every plan checked by the kit's checker before it is shown.
+2. **Cost in long conversations.** The more rules are active, the harder the model; the last long-case turn can end a few percent above the reference. The tie-break and warm starts reduce it.
+3. **The solver quirk above.** The fallback decides feasibility correctly, but a solve that falls back takes about twice as long. We have only seen it in cases that finish well within the limits.
+4. **Vocabulary limits.** Not covered: shelf-life expiry of stock and soft preferences ("prefer supplier X"). Such rules are declined with a reason, not approximated. The stock value cap counts each unit at the lowest purchase price.
+5. **Rules that look at infeasibility** use up to 8 s per probe and at most one probe per active rule; with many active rules this adds a few minutes in the worst case.
+6. **Track B quality depends on the model.** The reading is not deterministic; vague dates may shift by a week, which is why uncertain readings are marked "assumed" and shown for review.
