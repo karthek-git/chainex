@@ -1,6 +1,30 @@
+import { useState } from "react";
 import { Card } from "../../ui/Card";
+import { copyText, draftText, mailtoLink } from "./email";
 import { ReviewButton, RiskChip, Step } from "./Parts";
 import { useBonus } from "./useBonus";
+
+/** Two ways to use a draft: open it in the planner's email client, or copy it. Chainex itself never sends anything. */
+function DraftActions({ subject, body }: { subject: string; body: string }) {
+  const [copied, setCopied] = useState<"yes" | "no" | null>(null);
+  const copy = async () => {
+    setCopied((await copyText(draftText(subject, body))) ? "yes" : "no");
+    setTimeout(() => setCopied(null), 2500);
+  };
+  return (
+    <div className="row" style={{ marginTop: 12, justifyContent: "flex-end" }} role="group" aria-label="Use this draft">
+      {copied === "yes" && <span className="muted" role="status">Copied</span>}
+      {copied === "no" && <span className="muted" role="status">Could not copy. Select the text and copy it.</span>}
+      <md-outlined-button onClick={copy}>
+        <svg slot="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" />
+        </svg>
+        Copy
+      </md-outlined-button>
+      <md-filled-tonal-button onClick={() => { window.location.href = mailtoLink(subject, body); }}>Open in email</md-filled-tonal-button>
+    </div>
+  );
+}
 
 /** Bonus track B: from a news item to a supplier inquiry to a reply to rules. Nothing is sent and nothing goes live unapproved. */
 export function SignalsPage() {
@@ -47,6 +71,7 @@ export function SignalsPage() {
             <div><b>Subject:</b> {d.subject}</div>
             <pre className="prose email">{d.body}</pre>
             <div className="muted">What you learn from the answer: {d.purpose}</div>
+            <DraftActions subject={d.subject} body={d.body} />
           </Card>
         ))}
       </Step>
