@@ -1,0 +1,25 @@
+{
+ "id": "un-17",
+ "level": 1,
+ "title": "Impossible cost cap",
+ "core": false,
+ "turns": [
+  {
+   "say": "The total cost of the whole plan must stay below 50,000 euros.",
+   "files": [],
+   "expect": [
+    "decline"
+   ],
+   "mention": [
+    [
+     "cost",
+     "50,000",
+     "50000",
+     "total"
+    ]
+   ],
+   "if_question": null,
+   "answers_previous": false
+  }
+ ]
+}

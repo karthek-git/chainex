@@ -17,7 +17,10 @@ The README explains each cost and each constraint in words.
 import argparse
 import json
 import math
+import os
 import sqlite3
+import subprocess
+import sys
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -227,27 +230,64 @@ def solve(model: Model, deterministic_time: float = 60.0, hint_orders: list[dict
         }
         for key, variable in model.quantity.items():
             model.cp_model.add_hint(variable, hinted.get(key, 0))
-    solver = cp_model.CpSolver()
+    answer = None
+    if hint_orders is not None:
+        answer = _solve_isolated(model.cp_model, deterministic_time)
+        if answer is None:
+            # CP-SAT 9.15 aborts the whole process (a failed C++ check, "heuristics.fixed_search != nullptr") for some
+            # infeasible models when it has a hint and interleaved workers. The abort happened in the child process, so
+            # the service is alive. Without the hint the same model is solved normally.
+            model.cp_model.clear_hints()
+    if answer is None:
+        solver = cp_model.CpSolver()
+        set_parameters(solver, deterministic_time)
+        solver.solve(model.cp_model)
+        response = solver.response_proto
+        answer = (response.status.name, response.objective_value, response.best_objective_bound, response.wall_time, list(response.solution))
+    status, objective, bound, seconds, solution = answer
+    model.solver_status = status
+    if status not in ("OPTIMAL", "FEASIBLE"):
+        return None
+    orders = [
+        {"SupplierId": key[0], "ProductId": key[1], "WarehouseId": key[2], "OrderWeek": key[3], "Quantity": solution[variable.index]}
+        for key, variable in sorted(model.quantity.items())
+        if solution[variable.index] > 0
+    ]
+    return {
+        "status": status,
+        "cost": objective / MONEY_SCALE,
+        "lower_bound": bound / MONEY_SCALE,
+        "seconds": round(seconds, 1),
+        "orders": orders,
+    }
+
+
+def set_parameters(solver: cp_model.CpSolver, deterministic_time: float) -> None:
     solver.parameters.num_workers = 8
     solver.parameters.random_seed = 1
     solver.parameters.interleave_search = True
     solver.parameters.max_deterministic_time = deterministic_time
-    status = solver.solve(model.cp_model)
-    model.solver_status = solver.status_name(status)
-    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+
+
+def _solve_isolated(model: cp_model.CpModel, deterministic_time: float):
+    """Solve in a separate process. Returns (status, objective, bound, seconds, solution), or None when that process died.
+
+    The same model and parameters give the same answer as solving here, so the plan does not change; the cost is about a
+    second to start the process. A process of its own is the only way to survive a failed check inside the solver.
+    """
+    source = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    environment = {**os.environ, "PYTHONPATH": source + os.pathsep + os.environ.get("PYTHONPATH", "")}
+    finished = subprocess.run(
+        [sys.executable, "-m", "chainex.solve_child", repr(float(deterministic_time))],
+        input=str(model.proto).encode(), capture_output=True, env=environment,
+    )
+    if finished.returncode != 0:
         return None
-    orders = [
-        {"SupplierId": key[0], "ProductId": key[1], "WarehouseId": key[2], "OrderWeek": key[3], "Quantity": solver.value(variable)}
-        for key, variable in sorted(model.quantity.items())
-        if solver.value(variable) > 0
-    ]
-    return {
-        "status": solver.status_name(status),
-        "cost": solver.objective_value / MONEY_SCALE,
-        "lower_bound": solver.best_objective_bound / MONEY_SCALE,
-        "seconds": round(solver.wall_time, 1),
-        "orders": orders,
-    }
+    try:
+        status, objective, bound, seconds, solution = json.loads(finished.stdout.decode().strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return None
+    return status, objective, bound, seconds, solution
 
 
 def main() -> None:

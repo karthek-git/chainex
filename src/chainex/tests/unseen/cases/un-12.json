@@ -1,0 +1,228 @@
+{
+ "id": "un-12",
+ "level": 1,
+ "title": "Orders per week",
+ "core": false,
+ "turns": [
+  {
+   "say": "Siamelle Naturals charges a fixed fee per delivery, so place at most one order per week with them.",
+   "files": [],
+   "expect": [
+    "proposal"
+   ],
+   "mention": [],
+   "if_question": null,
+   "answers_previous": false,
+   "after_approval": {
+    "new_rules": [
+     "R1"
+    ],
+    "reference_cost": 265610.87,
+    "rules": [
+     {
+      "rule": "R1",
+      "description": "At most 1 Siamelle (4) order per week.",
+      "checks": [
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         4
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         1
+        ],
+        "op": "<=",
+        "value": 1,
+        "penalty": null
+       },
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         4
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         2
+        ],
+        "op": "<=",
+        "value": 1,
+        "penalty": null
+       },
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         4
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         3
+        ],
+        "op": "<=",
+        "value": 1,
+        "penalty": null
+       },
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         4
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         4
+        ],
+        "op": "<=",
+        "value": 1,
+        "penalty": null
+       },
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         4
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         5
+        ],
+        "op": "<=",
+        "value": 1,
+        "penalty": null
+       },
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         4
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         6
+        ],
+        "op": "<=",
+        "value": 1,
+        "penalty": null
+       },
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         4
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         7
+        ],
+        "op": "<=",
+        "value": 1,
+        "penalty": null
+       },
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         4
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         8
+        ],
+        "op": "<=",
+        "value": 1,
+        "penalty": null
+       },
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         4
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         9
+        ],
+        "op": "<=",
+        "value": 1,
+        "penalty": null
+       },
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         4
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         10
+        ],
+        "op": "<=",
+        "value": 1,
+        "penalty": null
+       },
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         4
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         11
+        ],
+        "op": "<=",
+        "value": 1,
+        "penalty": null
+       },
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         4
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         12
+        ],
+        "op": "<=",
+        "value": 1,
+        "penalty": null
+       },
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         4
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         13
+        ],
+        "op": "<=",
+        "value": 1,
+        "penalty": null
+       }
+      ]
+     }
+    ],
+    "data_changes": {}
+   }
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "id": "un-07",
+ "level": 1,
+ "title": "Lead time change",
+ "core": false,
+ "turns": [
+  {
+   "say": "Because of a port strike, everything from Lotavana Foods now takes 8 weeks to arrive instead of 6.",
+   "files": [],
+   "expect": [
+    "proposal"
+   ],
+   "mention": [],
+   "if_question": null,
+   "answers_previous": false,
+   "after_approval": {
+    "new_rules": [
+     "R1"
+    ],
+    "reference_cost": 265610.87,
+    "rules": [],
+    "data_changes": {
+     "lead_time": [
+      {
+       "supplier": 1,
+       "product": 1,
+       "lead_time_weeks": 8
+      },
+      {
+       "supplier": 1,
+       "product": 2,
+       "lead_time_weeks": 8
+      },
+      {
+       "supplier": 1,
+       "product": 5,
+       "lead_time_weeks": 8
+      },
+      {
+       "supplier": 1,
+       "product": 7,
+       "lead_time_weeks": 8
+      },
+      {
+       "supplier": 1,
+       "product": 13,
+       "lead_time_weeks": 8
+      },
+      {
+       "supplier": 1,
+       "product": 14,
+       "lead_time_weeks": 8
+      },
+      {
+       "supplier": 1,
+       "product": 15,
+       "lead_time_weeks": 8
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

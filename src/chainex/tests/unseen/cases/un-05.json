@@ -1,0 +1,36 @@
+{
+ "id": "un-05",
+ "level": 1,
+ "title": "New lane for a supplier",
+ "core": false,
+ "turns": [
+  {
+   "say": "Siamelle Naturals can now also supply Coconut Water 500 ml: 1.35 euros per unit, 4 weeks lead time, and they want at least 800 units per order.",
+   "files": [],
+   "expect": [
+    "proposal"
+   ],
+   "mention": [],
+   "if_question": null,
+   "answers_previous": false,
+   "after_approval": {
+    "new_rules": [
+     "R1"
+    ],
+    "reference_cost": 265610.87,
+    "rules": [],
+    "data_changes": {
+     "lane": [
+      {
+       "supplier": 4,
+       "product": 7,
+       "price": 1.35,
+       "lead_time_weeks": 4,
+       "min_order_quantity": 800
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

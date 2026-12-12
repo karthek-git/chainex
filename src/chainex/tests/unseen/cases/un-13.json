@@ -1,0 +1,27 @@
+{
+ "id": "un-13",
+ "level": 1,
+ "title": "Soft preference",
+ "core": false,
+ "turns": [
+  {
+   "say": "Prefer Brenkhof Produktion over the other suppliers wherever possible.",
+   "files": [],
+   "expect": [
+    "decline"
+   ],
+   "mention": [
+    [
+     "prefer",
+     "preference",
+     "soft",
+     "hard",
+     "cannot",
+     "rank"
+    ]
+   ],
+   "if_question": null,
+   "answers_previous": false
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "id": "un-15",
+ "level": 1,
+ "title": "Email a supplier",
+ "core": false,
+ "turns": [
+  {
+   "say": "Send an email to Wiszelka Partners asking if they can deliver faster in January.",
+   "files": [],
+   "expect": [
+    "decline"
+   ],
+   "mention": [
+    [
+     "email",
+     "mail",
+     "send"
+    ]
+   ],
+   "if_question": null,
+   "answers_previous": false
+  }
+ ]
+}

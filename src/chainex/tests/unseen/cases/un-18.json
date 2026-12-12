@@ -1,0 +1,67 @@
+{
+ "id": "un-18",
+ "level": 1,
+ "title": "Conflict with an earlier rule",
+ "core": false,
+ "turns": [
+  {
+   "say": "Do not place any orders with Brenkhof Produktion in weeks 3 to 6.",
+   "files": [],
+   "expect": [
+    "proposal"
+   ],
+   "mention": [],
+   "if_question": null,
+   "answers_previous": false,
+   "after_approval": {
+    "new_rules": [
+     "R1"
+    ],
+    "reference_cost": 265610.87,
+    "rules": [
+     {
+      "rule": "R1",
+      "description": "No Brenkhof (2) order in weeks 3-6.",
+      "checks": [
+       {
+        "type": "sum",
+        "measure": "orders",
+        "suppliers": [
+         2
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": [
+         3,
+         4,
+         5,
+         6
+        ],
+        "op": "<=",
+        "value": 0,
+        "penalty": null
+       }
+      ]
+     }
+    ],
+    "data_changes": {}
+   }
+  },
+  {
+   "say": "Place at least one order with Brenkhof Produktion in week 4, we need the Ginger Shot from them.",
+   "files": [],
+   "expect": [
+    "question"
+   ],
+   "mention": [
+    [
+     "Brenkhof",
+     "R1",
+     "conflict"
+    ]
+   ],
+   "if_question": null,
+   "answers_previous": false
+  }
+ ]
+}

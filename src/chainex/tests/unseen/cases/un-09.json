@@ -1,0 +1,317 @@
+{
+ "id": "un-09",
+ "level": 1,
+ "title": "Demand increase for a group",
+ "core": false,
+ "turns": [
+  {
+   "say": "We expect a heat wave: demand for all drinks will be 25% higher than forecast in weeks 6 to 9, in both warehouses.",
+   "files": [],
+   "expect": [
+    "proposal"
+   ],
+   "mention": [],
+   "if_question": null,
+   "answers_previous": false,
+   "after_approval": {
+    "new_rules": [
+     "R1"
+    ],
+    "reference_cost": 265610.87,
+    "rules": [],
+    "data_changes": {
+     "demand": [
+      {
+       "product": 7,
+       "warehouse": 1,
+       "week": 6,
+       "quantity": 464
+      },
+      {
+       "product": 7,
+       "warehouse": 1,
+       "week": 7,
+       "quantity": 471
+      },
+      {
+       "product": 7,
+       "warehouse": 1,
+       "week": 8,
+       "quantity": 452
+      },
+      {
+       "product": 7,
+       "warehouse": 1,
+       "week": 9,
+       "quantity": 435
+      },
+      {
+       "product": 7,
+       "warehouse": 2,
+       "week": 6,
+       "quantity": 371
+      },
+      {
+       "product": 7,
+       "warehouse": 2,
+       "week": 7,
+       "quantity": 388
+      },
+      {
+       "product": 7,
+       "warehouse": 2,
+       "week": 8,
+       "quantity": 412
+      },
+      {
+       "product": 7,
+       "warehouse": 2,
+       "week": 9,
+       "quantity": 359
+      },
+      {
+       "product": 8,
+       "warehouse": 1,
+       "week": 6,
+       "quantity": 394
+      },
+      {
+       "product": 8,
+       "warehouse": 1,
+       "week": 7,
+       "quantity": 344
+      },
+      {
+       "product": 8,
+       "warehouse": 1,
+       "week": 8,
+       "quantity": 360
+      },
+      {
+       "product": 8,
+       "warehouse": 1,
+       "week": 9,
+       "quantity": 370
+      },
+      {
+       "product": 8,
+       "warehouse": 2,
+       "week": 6,
+       "quantity": 346
+      },
+      {
+       "product": 8,
+       "warehouse": 2,
+       "week": 7,
+       "quantity": 341
+      },
+      {
+       "product": 8,
+       "warehouse": 2,
+       "week": 8,
+       "quantity": 356
+      },
+      {
+       "product": 8,
+       "warehouse": 2,
+       "week": 9,
+       "quantity": 310
+      },
+      {
+       "product": 9,
+       "warehouse": 1,
+       "week": 6,
+       "quantity": 444
+      },
+      {
+       "product": 9,
+       "warehouse": 1,
+       "week": 7,
+       "quantity": 409
+      },
+      {
+       "product": 9,
+       "warehouse": 1,
+       "week": 8,
+       "quantity": 382
+      },
+      {
+       "product": 9,
+       "warehouse": 1,
+       "week": 9,
+       "quantity": 405
+      },
+      {
+       "product": 9,
+       "warehouse": 2,
+       "week": 6,
+       "quantity": 360
+      },
+      {
+       "product": 9,
+       "warehouse": 2,
+       "week": 7,
+       "quantity": 382
+      },
+      {
+       "product": 9,
+       "warehouse": 2,
+       "week": 8,
+       "quantity": 352
+      },
+      {
+       "product": 9,
+       "warehouse": 2,
+       "week": 9,
+       "quantity": 340
+      },
+      {
+       "product": 10,
+       "warehouse": 1,
+       "week": 6,
+       "quantity": 531
+      },
+      {
+       "product": 10,
+       "warehouse": 1,
+       "week": 7,
+       "quantity": 615
+      },
+      {
+       "product": 10,
+       "warehouse": 1,
+       "week": 8,
+       "quantity": 582
+      },
+      {
+       "product": 10,
+       "warehouse": 1,
+       "week": 9,
+       "quantity": 525
+      },
+      {
+       "product": 10,
+       "warehouse": 2,
+       "week": 6,
+       "quantity": 536
+      },
+      {
+       "product": 10,
+       "warehouse": 2,
+       "week": 7,
+       "quantity": 530
+      },
+      {
+       "product": 10,
+       "warehouse": 2,
+       "week": 8,
+       "quantity": 505
+      },
+      {
+       "product": 10,
+       "warehouse": 2,
+       "week": 9,
+       "quantity": 544
+      },
+      {
+       "product": 11,
+       "warehouse": 1,
+       "week": 6,
+       "quantity": 334
+      },
+      {
+       "product": 11,
+       "warehouse": 1,
+       "week": 7,
+       "quantity": 305
+      },
+      {
+       "product": 11,
+       "warehouse": 1,
+       "week": 8,
+       "quantity": 310
+      },
+      {
+       "product": 11,
+       "warehouse": 1,
+       "week": 9,
+       "quantity": 298
+      },
+      {
+       "product": 11,
+       "warehouse": 2,
+       "week": 6,
+       "quantity": 349
+      },
+      {
+       "product": 11,
+       "warehouse": 2,
+       "week": 7,
+       "quantity": 350
+      },
+      {
+       "product": 11,
+       "warehouse": 2,
+       "week": 8,
+       "quantity": 376
+      },
+      {
+       "product": 11,
+       "warehouse": 2,
+       "week": 9,
+       "quantity": 311
+      },
+      {
+       "product": 12,
+       "warehouse": 1,
+       "week": 6,
+       "quantity": 345
+      },
+      {
+       "product": 12,
+       "warehouse": 1,
+       "week": 7,
+       "quantity": 344
+      },
+      {
+       "product": 12,
+       "warehouse": 1,
+       "week": 8,
+       "quantity": 361
+      },
+      {
+       "product": 12,
+       "warehouse": 1,
+       "week": 9,
+       "quantity": 376
+      },
+      {
+       "product": 12,
+       "warehouse": 2,
+       "week": 6,
+       "quantity": 390
+      },
+      {
+       "product": 12,
+       "warehouse": 2,
+       "week": 7,
+       "quantity": 361
+      },
+      {
+       "product": 12,
+       "warehouse": 2,
+       "week": 8,
+       "quantity": 408
+      },
+      {
+       "product": 12,
+       "warehouse": 2,
+       "week": 9,
+       "quantity": 385
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

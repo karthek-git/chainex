@@ -1,0 +1,34 @@
+{
+ "id": "un-08",
+ "level": 1,
+ "title": "Minimum order quantity change",
+ "core": false,
+ "turns": [
+  {
+   "say": "Wiszelka Partners raised their minimum order quantity for Dish Soap 500 ml to 1,200 units.",
+   "files": [],
+   "expect": [
+    "proposal"
+   ],
+   "mention": [],
+   "if_question": null,
+   "answers_previous": false,
+   "after_approval": {
+    "new_rules": [
+     "R1"
+    ],
+    "reference_cost": 265610.87,
+    "rules": [],
+    "data_changes": {
+     "min_order_quantity": [
+      {
+       "supplier": 5,
+       "product": 25,
+       "min_order_quantity": 1200
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

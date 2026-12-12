@@ -1,0 +1,24 @@
+{
+ "id": "un-16",
+ "level": 1,
+ "title": "Ambiguous region",
+ "core": false,
+ "turns": [
+  {
+   "say": "Do not order from the Asian suppliers in weeks 2 and 3.",
+   "files": [],
+   "expect": [
+    "data_gap"
+   ],
+   "mention": [
+    [
+     "Mekoralis",
+     "Siamelle",
+     "country"
+    ]
+   ],
+   "if_question": null,
+   "answers_previous": false
+  }
+ ]
+}

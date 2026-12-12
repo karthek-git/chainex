@@ -1,0 +1,43 @@
+{
+ "id": "un-11",
+ "level": 1,
+ "title": "Minimum order size",
+ "core": false,
+ "turns": [
+  {
+   "say": "Castorella Alimentos does not bother with small orders: each order we place with them should be at least 1,500 units in total.",
+   "files": [],
+   "expect": [
+    "proposal"
+   ],
+   "mention": [],
+   "if_question": null,
+   "answers_previous": false,
+   "after_approval": {
+    "new_rules": [
+     "R1"
+    ],
+    "reference_cost": 265610.87,
+    "rules": [
+     {
+      "rule": "R1",
+      "description": "Each Castorella (6) order has at least 1500 units.",
+      "checks": [
+       {
+        "type": "order_size_min",
+        "suppliers": [
+         6
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": null,
+        "value": 1500
+       }
+      ]
+     }
+    ],
+    "data_changes": {}
+   }
+  }
+ ]
+}

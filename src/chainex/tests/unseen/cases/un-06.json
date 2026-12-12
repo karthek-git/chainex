@@ -1,0 +1,44 @@
+{
+ "id": "un-06",
+ "level": 1,
+ "title": "Price change from a week",
+ "core": false,
+ "turns": [
+  {
+   "say": "From week 6 onwards Castorella Alimentos charges 1.80 euros for Coconut Water 500 ml instead of the current price.",
+   "files": [],
+   "expect": [
+    "proposal"
+   ],
+   "mention": [],
+   "if_question": null,
+   "answers_previous": false,
+   "after_approval": {
+    "new_rules": [
+     "R1"
+    ],
+    "reference_cost": 265610.87,
+    "rules": [],
+    "data_changes": {
+     "price": [
+      {
+       "supplier": 6,
+       "product": 7,
+       "weeks": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+       ],
+       "price": 1.8
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

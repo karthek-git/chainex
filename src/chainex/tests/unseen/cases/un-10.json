@@ -1,0 +1,43 @@
+{
+ "id": "un-10",
+ "level": 1,
+ "title": "Order multiples",
+ "core": false,
+ "turns": [
+  {
+   "say": "Brenkhof Produktion ships on pallets of 48, so every order line we place with them has to be a multiple of 48 units.",
+   "files": [],
+   "expect": [
+    "proposal"
+   ],
+   "mention": [],
+   "if_question": null,
+   "answers_previous": false,
+   "after_approval": {
+    "new_rules": [
+     "R1"
+    ],
+    "reference_cost": 265610.87,
+    "rules": [
+     {
+      "rule": "R1",
+      "description": "Every Brenkhof (2) order line is a multiple of 48.",
+      "checks": [
+       {
+        "type": "multiple",
+        "suppliers": [
+         2
+        ],
+        "products": null,
+        "warehouses": null,
+        "weeks": null,
+        "multiple": 48
+       }
+      ]
+     }
+    ],
+    "data_changes": {}
+   }
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "id": "un-14",
+ "level": 1,
+ "title": "Shelf-life expiry",
+ "core": false,
+ "turns": [
+  {
+   "say": "Make sure none of our stock passes its shelf life before it is sold, and write off whatever expires.",
+   "files": [],
+   "expect": [
+    "decline"
+   ],
+   "mention": [
+    [
+     "shelf life",
+     "expire",
+     "expiry",
+     "expiring",
+     "expires"
+    ]
+   ],
+   "if_question": null,
+   "answers_previous": false
+  }
+ ]
+}

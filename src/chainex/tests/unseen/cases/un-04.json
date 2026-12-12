@@ -1,0 +1,37 @@
+{
+ "id": "un-04",
+ "level": 1,
+ "title": "Total cost cap",
+ "core": false,
+ "turns": [
+  {
+   "say": "The whole 13-week plan must not cost more than 270,000 euros in total.",
+   "files": [],
+   "expect": [
+    "proposal"
+   ],
+   "mention": [],
+   "if_question": null,
+   "answers_previous": false,
+   "after_approval": {
+    "new_rules": [
+     "R1"
+    ],
+    "reference_cost": 265610.87,
+    "rules": [
+     {
+      "rule": "R1",
+      "description": "Total plan cost at most 270000.",
+      "checks": [
+       {
+        "type": "cost_max",
+        "value": 270000
+       }
+      ]
+     }
+    ],
+    "data_changes": {}
+   }
+  }
+ ]
+}

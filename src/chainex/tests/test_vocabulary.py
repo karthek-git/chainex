@@ -111,3 +111,14 @@ def test_the_tie_break_never_makes_a_possible_rule_impossible(catalog):
     result = engine.solve_rules(DB, [rule], deterministic_time=TIME, hint_orders=basic, catalog=catalog, stickiness=0.01)
     assert result.ok, result.status
     assert validator.verify(DB, result) == []
+
+
+def test_an_impossible_cost_cap_does_not_crash_the_solver(catalog):
+    """CP-SAT 9.15 aborts the whole process for this model when it has a hint and interleaved workers ('Check failed:
+    heuristics.fixed_search != nullptr'). The hinted solve runs in a process of its own, so the service answers INFEASIBLE."""
+    from chainex.schema import CostMax
+
+    basic = json.loads((SRC / "chainex" / "cache" / "basic_plan.json").read_text())["orders"]
+    result = engine.solve_rules(DB, [Rule(id="R1", constraints=[CostMax(max_euros=50000)])], deterministic_time=TIME, hint_orders=basic, catalog=catalog)
+    assert result.status == "INFEASIBLE"
+    assert not result.ok
