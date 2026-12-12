@@ -30,6 +30,12 @@ Run them with `python challenge/tests/run_tests.py --url http://127.0.0.1:8000 -
 
 The tie-break prefers the active plan when two plans cost the same (a 0.01 euro penalty per unit of difference). With it on, five cases (ex-09, ex-11 turn 2, ex-12, ex-13 turn 2, ex-17) answered "no plan can satisfy all active rules", although the rules are feasible. With the tie-break off they pass. The solver (OR-Tools 9.15) reports INFEASIBLE in presolve for some models that contain its absolute-difference terms; one order line (Mekoralis, week 1) is enough to trigger it, and a very wide variable domain hides it. We did not find the solver-side reason. The fix is in `engine.solve_rules`: when a solve with the tie-break is INFEASIBLE, it is repeated without the tie-break, and only that result decides feasibility. `test_the_tie_break_never_makes_a_possible_rule_impossible` guards it.
 
+### Rule types the examples never use
+
+We wrote 18 further rules in plain words (`src/chainex/tests/unseen/cases/`, report in `docs/UNSEEN_RULES.md`): per-week and per-month caps, stock value, cost cap, lane, price and lead-time changes, order multiples, soft preferences, shelf life, an email request, an ambiguous region and a conflict. With the real model, **17 of 18** gave the expected answer: no misreading of the vocabulary, the three unsupported rules were declined with a reason, and "the Asian suppliers" gave a data gap for the supplier without a country.
+
+The one miss was a real crash. An impossible cost cap ("the whole plan must stay below 50,000 euros") made the solver abort the whole service process (native error `heuristics.fixed_search != nullptr`, exit 134), which Python cannot catch. It happens when a model is infeasible, has a warm-start hint and the solver runs 8 workers with interleaved search. The fix is in `planner.solve`: a solve with a hint runs in a child process (`solve_child.py`); if the child dies, the model is solved again in the service without the hint. The impossible cap now returns a decline naming the cause and the service stays up. Two tests guard it (`test_an_impossible_cost_cap_does_not_crash_the_solver` and the feasible-cap case).
+
 ## Cost and time
 
 - The tie-break matters for the long case: ex-16 scored 9.25 without it and 9.42 to 9.92 with it.
@@ -43,7 +49,7 @@ The tie-break prefers the active plan when two plans cost the same (a 0.01 euro 
 
 ## Known failures and risks
 
-1. **Model wording.** Scores come from 17 cases, 32 reworded copies and the bonus material. Other wording and new rule types in the final test may still produce a needless question (score 0) or a wrong plan (-0.5). Mitigation: strict output schema, validation before solving, every plan checked by the kit's checker before it is shown.
+1. **Model wording.** Scores come from 17 cases, 32 reworded copies, 18 unseen rules and the bonus material. Other wording and new rule types in the final test may still produce a needless question (score 0) or a wrong plan (-0.5). Mitigation: strict output schema, validation before solving, every plan checked by the kit's checker before it is shown.
 2. **Cost in long conversations.** The more rules are active, the harder the model; the last long-case turn can end a few percent above the reference. The tie-break and warm starts reduce it.
 3. **The solver quirk above.** The fallback decides feasibility correctly, but a solve that falls back takes about twice as long. We have only seen it in cases that finish well within the limits.
 4. **Vocabulary limits.** Not covered: shelf-life expiry of stock and soft preferences ("prefer supplier X"). Such rules are declined with a reason, not approximated. The stock value cap counts each unit at the lowest purchase price.

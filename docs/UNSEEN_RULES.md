@@ -44,6 +44,6 @@ Original diagnosis (a hypothesis when written): `planner.py` solves with `num_wo
 ## Other observations
 
 - No misreads of the vocabulary: per week and per month caps, stock value, cost cap, lane, price from week, lead time, MOQ, demand, multiples, minimum order size and orders per week all mapped to the intended rule types without a question.
-- The "Asian suppliers" case was answered with a data gap for Mekoralis (no country). The system did not mention that Siamelle's country is stored as "TH" (not "Thailand"), which a more complete answer might also have flagged.
+- The "Asian suppliers" case was answered with a data gap for Mekoralis (no country). Siamelle's country is stored as "TH"; the system reads that as Thailand (checked), so only Mekoralis is a real gap.
 - Declines gave useful reasons, and un-15 offered a path (tell me the confirmed lead time).
 - Scratch files: `state/tmp/gen_unseen.py` (generates the cases), `state/tmp/unseen_report.json`, `state/tmp/un18b.json`. The private server was stopped.
