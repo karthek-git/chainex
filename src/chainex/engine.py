@@ -253,7 +253,9 @@ class PlanResult:
 
 # Euros per unit that an order differs from the active plan. Far below any real price (the cheapest is about 1 euro per
 # unit), so it only decides between plans of equal cost: a new rule moves the lines it must, not a hundred others.
-STICKINESS = float(os.environ.get("CHAINEX_STICKINESS", "0.002"))
+# Measured: 0.01 moved 28 to 32 lines where no tie-break moved 76 to 111, and scored 9.42 on the 10-turn case against
+# 9.25 without it (one run each, so a difference of this size is within the noise of the solver's time limit).
+STICKINESS = float(os.environ.get("CHAINEX_STICKINESS", "0.01"))
 
 
 def add_stickiness(model: planner.Model, previous_orders: list[dict], euros_per_unit: float) -> None:
