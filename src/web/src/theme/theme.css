@@ -70,7 +70,17 @@ md-filled-button, md-outlined-button, md-filled-tonal-button, md-text-button { -
 .hero p { max-width: 520px; margin: 0; }
 .suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
 .note { align-self: center; font: var(--type-body-small); padding: 2px 12px; border-radius: 12px; background: var(--md-sys-color-surface-container); }
-.progress { padding: 8px 0; }
+.working {
+  display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; margin: 8px 0;
+  border-radius: var(--shape-lg); background: var(--md-sys-color-surface-container);
+}
+.working-head { display: flex; align-items: center; gap: 14px; }
+.working-head md-circular-progress { --md-circular-progress-size: 36px; flex: none; }
+.working-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.working-text b { font: var(--type-title-medium); }
+.working-text span { font: var(--type-body-medium); color: var(--md-sys-color-on-surface-variant); }
+.working-time { flex: none; font-variant-numeric: tabular-nums; }
+.working-hint { font: var(--type-body-small); color: var(--md-sys-color-on-surface-variant); }
 
 /* message box */
 .composer-wrap { margin: 4px 0 8px; }
