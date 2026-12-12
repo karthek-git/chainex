@@ -31,9 +31,9 @@ md-filled-button, md-outlined-button, md-filled-tonal-button, md-text-button { -
 .shell { display: grid; grid-template-columns: 72px 1fr; grid-template-rows: 64px 1fr; height: 100vh; }
 .appbar {
   grid-column: 1 / 3; display: flex; align-items: center; gap: 16px; padding: 0 16px;
-  background: var(--md-sys-color-surface-container); border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
 }
-.appbar .title { font: var(--type-title-large); }
+.appbar .title { font: var(--type-title-large); font-weight: 700; }
 .appbar .cost { display: flex; flex-direction: column; line-height: 18px; }
 .appbar .cost b { font: var(--type-title-medium); }
 .page { overflow: auto; padding: 16px 24px; }
@@ -119,8 +119,16 @@ td.r, th.r { text-align: right; }
   line-height: 16px; text-align: center; background: var(--md-sys-color-error); color: var(--md-sys-color-on-error);
 }
 
+/* chat header and the expanded chat, which overlays the plan */
+.chat-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 4px; }
+.chat-head h2 { font: var(--type-title-medium); font-weight: 700; margin: 0; }
+.workspace .chat.expanded {
+  position: absolute; inset: 0; z-index: 5; padding: 0 20px 8px; border-left: 0; background: var(--md-sys-color-surface);
+}
+.chat.expanded .thread, .chat.expanded .composer-wrap { max-width: 900px; width: 100%; margin-left: auto; margin-right: auto; }
+
 /* workspace: plan left, chat right */
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 20px; height: 100%; }
+.workspace { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 20px; height: 100%; }
 .workspace .chat { max-width: none; margin: 0; padding-left: 20px; border-left: 1px solid var(--md-sys-color-outline-variant); }
 .plan-panel { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; }
 .plan-head { display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 4px 0; }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { Composer } from "../Composer";
 import { Card, type CardKind } from "../../ui/Card";
 import { Progress } from "../../ui/Progress";
@@ -17,6 +17,7 @@ function parse(entry: { text: string; type?: string }): { type: string; text: st
 export function ChatPanel() {
   const { state, send, working, sending } = useStore();
   const end = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
   const entries = state?.conversation ?? [];
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [entries.length, state?.pending, working]);
 
@@ -25,7 +26,16 @@ export function ChatPanel() {
   const lastProposal = entries.map((e, i) => ({ e, i })).filter(({ e }) => parse(e).type === "proposal").at(-1)?.i;
 
   return (
-    <div className="chat">
+    <div className={expanded ? "chat expanded" : "chat"}>
+      <div className="chat-head">
+        <h2>Chat</h2>
+        <md-icon-button aria-label={expanded ? "Collapse the chat" : "Expand the chat over the plan"} title={expanded ? "Collapse" : "Expand"}
+                        onClick={() => setExpanded(!expanded)}>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {expanded ? <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" /> : <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />}
+          </svg>
+        </md-icon-button>
+      </div>
         <div className="thread" aria-live="polite">
           {entries.length === 0 && !sending && (
             <div className="hero">
